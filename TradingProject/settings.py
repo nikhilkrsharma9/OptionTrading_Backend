@@ -38,6 +38,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     'TradingApp',
+    'rest_framework'
 ]
 
 MIDDLEWARE = [
@@ -121,3 +122,24 @@ STATIC_URL = "static/"
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+
+import environ
+
+env = environ.Env()
+# Ensure your .env file uses KEY=VALUE syntax (no spaces around '=')
+environ.Env.read_env(BASE_DIR / ".env")
+API_KEY = env('API_KEY')
+API_BASE_URL = env('API_BASE_URL')
+
+CURRENCY_TTL = env.int('CURRENCY_TTL', default=60*60)
+
+CACHES = {
+    "default": {
+        "BACKEND": "django_redis.cache.RedisCache",
+        "LOCATION": env("REDIS_URL", default="redis://127.0.0.1:6379/1"),
+        "OPTIONS": {
+            "CLIENT_CLASS": "django_redis.client.DefaultClient",
+        }
+    }
+}

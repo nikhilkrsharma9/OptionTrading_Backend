@@ -1,4 +1,6 @@
 from django.urls import path
-from . import views
+from .views.currencyPriceApi import CurrencyPriceApi
 
-urlpatterns = []
+urlpatterns = [
+    path('currencyPrice', CurrencyPriceApi.as_view(), name='currencyPrice'),
+]
