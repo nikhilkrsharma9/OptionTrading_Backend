@@ -2,7 +2,7 @@ import time
 import requests
 from django.conf import settings
 from django.core.management.base import BaseCommand
-from TradingApp.views.currencyCache import CurrencyCache
+from TradingApp.views.Currency.currencyCache import CurrencyCache
 
 class Command(BaseCommand):
     help = "Sync currency rates to Redis continuously"

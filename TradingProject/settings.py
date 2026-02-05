@@ -33,9 +33,9 @@ DEBUG = True
 
 ALLOWED_HOSTS = []
 
-
+#===============================================
 # Application definition
-
+#===============================================
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",
@@ -76,9 +76,10 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "TradingProject.wsgi.application"
 
-
+#===============================================
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
+#===============================================
 
 DATABASES = {
     "default": {
@@ -111,9 +112,10 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-
+#===============================================
 # Internationalization
 # https://docs.djangoproject.com/en/5.2/topics/i18n/
+#===============================================
 
 LANGUAGE_CODE = "en-us"
 
@@ -135,10 +137,17 @@ STATIC_URL = "static/"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 
-
+#===============================================
+####### directing currency api credentials from .env
+#===================================================
 API_KEY = env('API_KEY')
 API_BASE_URL = env('API_BASE_URL')
 
+
+
+#===============================================
+####### redis configuration for short term storage
+#===================================================
 CURRENCY_TTL = env.int('CURRENCY_TTL', default=60*60)
 
 CACHES = {
