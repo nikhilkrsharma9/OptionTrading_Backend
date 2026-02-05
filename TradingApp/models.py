@@ -26,6 +26,7 @@ class FxOptionPosition(models.Model):
     option_type = models.CharField(max_length=4)
     strike_price = models.FloatField()
     option_premium = models.FloatField()
+    realized_pnl = models.FloatField(null=True, blank=True)
     contract_size = models.IntegerField()
     lot_quantity = models.IntegerField()
     total_premium_paid = models.FloatField()
