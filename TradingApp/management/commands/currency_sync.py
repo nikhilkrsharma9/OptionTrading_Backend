@@ -2,7 +2,7 @@ import time
 import requests
 from django.conf import settings
 from django.core.management.base import BaseCommand
-from TradingApp.views.Currency.currencyCache import CurrencyCache
+from TradingApp.views.Currency.FxCurrencyCache import FxCurrencyCache
 
 class Command(BaseCommand):
     help = "Sync currency rates to Redis continuously"
@@ -18,7 +18,7 @@ class Command(BaseCommand):
                 params = {"app_id": api_key}
                 res = requests.get(url, params=params, timeout=10)
                 if res.status_code == 200:
-                    CurrencyCache.set_data(res.json())
+                    FxCurrencyCache.set_data(res.json())
                     self.stdout.write(self.style.SUCCESS("Rates synched"))
                 
                 else:

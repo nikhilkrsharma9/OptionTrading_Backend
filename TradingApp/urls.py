@@ -1,11 +1,11 @@
 from django.urls import path
-from .views.Currency.currencyPriceApi import CurrencyPriceApi
-from .views.Api.optionPriceApi import OptionPriceApi
-from .views.Api.riskCheckApi import RiskEngineApi
-from .views.Api.optionOrderApi import FxOptionOrderApi
+from .views.Currency.FxCurrencyPriceApi import FxCurrencyPriceApi
+from .views.Api.FxOptionPriceApi import FxOptionPriceApi
+from .views.Api.FxRiskCheckApi import FxRiskEngineApi
+from .views.Api.FxOptionOrderApi import FxOptionOrderApi
 urlpatterns = [
-    path('currencyPrice', CurrencyPriceApi.as_view(), name='currencyPrice'),
-    path('optionPrice', OptionPriceApi.as_view()),
-    path('riskEngine', RiskEngineApi.as_view()),
+    path('currencyPrice', FxCurrencyPriceApi.as_view()),
+    path('optionPrice', FxOptionPriceApi.as_view()),
+    path('riskEngine', FxRiskEngineApi.as_view()),
     path('optionOrder', FxOptionOrderApi.as_view()),
 ]

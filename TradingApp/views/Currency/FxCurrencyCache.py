@@ -4,7 +4,7 @@ from django.conf import settings
 
 redis_conn = get_redis_connection("default")
 
-class CurrencyCache:
+class FxCurrencyCache:
     KEY = "currency:latest"
     @classmethod
     def set_data(cls, data: dict):

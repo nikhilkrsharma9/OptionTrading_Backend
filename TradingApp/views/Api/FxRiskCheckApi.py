@@ -1,10 +1,10 @@
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
-from ..Services.riskEngineService import FxOptionRiskEngineService
+from ..Services.FxRiskEngineService import FxOptionRiskEngineService
 
 
-class RiskEngineApi(APIView):
+class FxRiskEngineApi(APIView):
 
     def post(self, request):
         try:

@@ -1,9 +1,9 @@
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
-from ..Services.optionPricingService import OptionPricingService
+from ..Services.FxOptionPricingService import FxOptionPricingService
 
-class OptionPriceApi (APIView):
+class FxOptionPriceApi (APIView):
     def post(self, request):
         try:
             spot_price = float(request.data["spot_price"])
@@ -17,9 +17,9 @@ class OptionPriceApi (APIView):
                 return Response({"error": "Days to expiry must be positive"}, status=status.HTTP_400_BAD_REQUEST)
             
             if option_type == "call":
-                premium = OptionPricingService.price_call_option(spot_price, strike_price, days_to_expiry, risk_free_rate, volatility)
+                premium = FxOptionPricingService.price_call_option(spot_price, strike_price, days_to_expiry, risk_free_rate, volatility)
             else:
-                premium = OptionPricingService.price_put_option(spot_price,strike_price,days_to_expiry, risk_free_rate, volatility)
+                premium = FxOptionPricingService.price_put_option(spot_price,strike_price,days_to_expiry, risk_free_rate, volatility)
             return Response({"premium": premium})
         except KeyError as e:
             return Response({"error": f"Missing required field: {e}"}, status=status.HTTP_400_BAD_REQUEST)
