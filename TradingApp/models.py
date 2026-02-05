@@ -1,3 +1,35 @@
 from django.db import models
 
 # Create your models here.
+class FxOptionOrder(models.Model):
+    ORDER_STATUS=(
+        ("OPEN", "OPEN"),
+        ("CLOSED", "CLOSED"),
+        ("EXPIRED", "EXPIRED"),
+    )
+    user_id = models.IntegerField()
+    currency_pair = models.CharField(max_length=10)
+    option_type = models.CharField(max_length=4)
+    spot_price = models.FloatField()
+    strike_price = models.FloatField()
+    option_premium = models.FloatField()
+    contract_size = models.IntegerField()
+    lot_quantity = models.IntegerField()
+    total_premium_paid = models.FloatField()
+    expiry_date = models.DateField()
+    status = models.CharField(max_length=10, choices=ORDER_STATUS)
+    created_at = models.DateTimeField(auto_now_add=True)
+    
+class FxOptionPosition(models.Model):
+    user_id = models.IntegerField()
+    currency_pair = models.CharField(max_length=10)
+    option_type = models.CharField(max_length=4)
+    strike_price = models.FloatField()
+    option_premium = models.FloatField()
+    contract_size = models.IntegerField()
+    lot_quantity = models.IntegerField()
+    total_premium_paid = models.FloatField()
+    expiry_date = models.DateField()
+    is_open = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    
