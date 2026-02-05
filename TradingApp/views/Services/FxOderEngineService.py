@@ -1,6 +1,22 @@
 from datetime import date 
 from ...models import FxOptionOrder, FxOptionPosition 
 
+"""
+    Inputs:
+    - user_id: Identifier of the trader placing the order.
+    - currency_pair: The FX pair being traded (e.g., "EUR/USD").
+    - option_type: "CALL" or "PUT".
+    - spot_price: Current market price of the underlying currency pair.
+    - strike_price: Agreed exercise price of the option.
+    - option_premium: Price paid per unit of the option.
+    - contract_size: Number of units per lot.
+    - lot_quantity: Number of lots purchased.
+    - expiry_date: Date when the option contract expires.
+
+    Outputs:
+    - Returns a newly created FxOptionOrder instance.
+    - Persists both order and position records in the database.
+"""
 class FxOptionOrderEngineService:
     @staticmethod
     def place_buy_order(
