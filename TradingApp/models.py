@@ -34,3 +34,20 @@ class FxOptionPosition(models.Model):
     is_open = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
     
+class AccountBalance(models.Model):
+    user_id = models.IntegerField(unique=True)
+    balance = models.FloatField(default=0.0)
+    updated_at = models.DateTimeField(auto_now=True)
+    
+class AccountLedger(models.Model):
+    ENTRY_TYPE = (
+        ("DEBIT", "DEBIT"),
+        ("CREDIT", "CREDIT"),
+    )
+    user_id = models.IntegerField()
+    amount = models.FloatField()
+    entry_type = models.CharField(max_length=6, choices=ENTRY_TYPE)
+    reason = models.CharField(max_length=50)
+    reference_id = models.IntegerField(null=True, blank=True)
+    balance_after = models.FloatField()
+    created_at = models.DateTimeField(auto_now_add=True)

@@ -1,6 +1,8 @@
 from datetime import date
 from ...models import FxOptionPosition
 from .FxOptionPnLService import FxOptionPnLService
+from ..Services.FxAccountLedgerService import AccountLedgerService
+
 
 class FxOptionExpiryService:
     @staticmethod
@@ -30,3 +32,11 @@ class FxOptionExpiryService:
             position.is_open = False
             position.realized_pnl = pnl
             position.save()
+
+            if pnl > 0:
+                AccountLedgerService.credit(
+                    user_id=position.user_id,
+                    amount=pnl,
+                    reason="FX_OPTION_PNL",
+                    reference_id=position.id
+                )

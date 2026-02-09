@@ -1,6 +1,6 @@
 from datetime import date 
 from ...models import FxOptionOrder, FxOptionPosition 
-
+from ..Services.FxAccountLedgerService import AccountLedgerService
 """
     Inputs:
     - user_id: Identifier of the trader placing the order.
@@ -17,6 +17,7 @@ from ...models import FxOptionOrder, FxOptionPosition
     - Returns a newly created FxOptionOrder instance.
     - Persists both order and position records in the database.
 """
+
 class FxOptionOrderEngineService:
     @staticmethod
     def place_buy_order(
@@ -48,6 +49,14 @@ class FxOptionOrderEngineService:
             expiry_date=expiry_date,
             status="OPEN",
             )
+        
+        # AFTER order is created
+        AccountLedgerService.debit(
+            user_id=user_id,
+            amount=total_premium,
+            reason="FX_OPTION_PREMIUM",
+            reference_id=order.id
+        )
         
         # 2️⃣ Create Position
         FxOptionPosition.objects.create(

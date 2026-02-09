@@ -4,6 +4,12 @@ from .views.Api.FxOptionPriceApi import FxOptionPriceApi
 from .views.Api.FxRiskCheckApi import FxRiskEngineApi
 from .views.Api.FxOptionOrderApi import FxOptionOrderApi
 from .views.Api.FxOptionPnLApi import FxOptionPnLApi
+from .views.Api.FxAccountBalanceApi import AccountBalanceApi
+from .views.Api.AccountLedgerApi import AccountLedgerApi
+from .views.Api.DepositApi import DepositApi
+from .views.Api.CreditApi import CreditApi
+from .views.Api.WithdrawApi import WithdrawApi
+
 
 
 
@@ -13,4 +19,9 @@ urlpatterns = [
     path('riskEngine', FxRiskEngineApi.as_view()),
     path('optionOrder', FxOptionOrderApi.as_view()),
     path('optionPnL/<int:position_id>', FxOptionPnLApi.as_view()),
+    path('accountBalance/<int:user_id>', AccountBalanceApi.as_view()),
+    path('accountLedger/<int:user_id>', AccountLedgerApi.as_view()),
+    path('accountDeposit',DepositApi.as_view()),
+    path('accountCredit',CreditApi.as_view()),
+    path('accountWithdraw',WithdrawApi.as_view()),
 ]
