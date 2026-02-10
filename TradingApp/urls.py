@@ -9,6 +9,7 @@ from .views.Api.AccountLedgerApi import AccountLedgerApi
 from .views.Api.DepositApi import DepositApi
 from .views.Api.CreditApi import CreditApi
 from .views.Api.WithdrawApi import WithdrawApi
+from .views.Api.FxOptionCloseApi import FxOptionCloseApi
 
 
 
@@ -24,4 +25,6 @@ urlpatterns = [
     path('accountDeposit',DepositApi.as_view()),
     path('accountCredit',CreditApi.as_view()),
     path('accountWithdraw',WithdrawApi.as_view()),
+    path('optionClose',FxOptionCloseApi.as_view()),
+
 ]

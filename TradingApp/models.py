@@ -31,6 +31,8 @@ class FxOptionPosition(models.Model):
     lot_quantity = models.IntegerField()
     total_premium_paid = models.FloatField()
     expiry_date = models.DateField()
+    close_price = models.FloatField(null=True, blank=True)
+    closed_at = models.DateTimeField(null=True, blank=True)
     is_open = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
     

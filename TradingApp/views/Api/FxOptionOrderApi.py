@@ -33,7 +33,7 @@ class FxOptionOrderApi(APIView):
                 return Response({"error": "Max loss exceeded"},status=status.HTTP_400_BAD_REQUEST)
             
             # 2️⃣ Place order
-            order = FxOptionOrderEngineService.place_buy_order(
+            order, position = FxOptionOrderEngineService.place_buy_order(
                 user_id=user_id,
                 currency_pair=currency_pair,
                 option_type=option_type,
@@ -46,6 +46,7 @@ class FxOptionOrderApi(APIView):
             )
             return Response({
                 "order_id": order.id,
+                "position_id": position.id,
                 "status": "OPEN",
                 "lot_quantity": lot_quantity,
                 "total_premium_paid": required_premium

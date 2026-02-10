@@ -31,7 +31,7 @@ class FxOptionOrderEngineService:
         contract_size: int,
         lot_quantity: int,
         expiry_date: date,
-    ) -> FxOptionOrder:
+    ) -> tuple[FxOptionOrder, FxOptionPosition]:
         
         total_premium = option_premium * contract_size * lot_quantity
         
@@ -59,7 +59,7 @@ class FxOptionOrderEngineService:
         )
         
         # 2️⃣ Create Position
-        FxOptionPosition.objects.create(
+        position = FxOptionPosition.objects.create(
             user_id=user_id,
             currency_pair=currency_pair,
             option_type=option_type,
@@ -72,4 +72,4 @@ class FxOptionOrderEngineService:
             is_open=True,
          )
         
-        return order
+        return order, position
