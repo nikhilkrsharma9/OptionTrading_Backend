@@ -1,25 +1,22 @@
-from datetime import date 
-from ...models import FxOptionOrder, FxOptionPosition 
-from ..Services.FxAccountLedgerService import AccountLedgerService
-"""
-    Inputs:
-    - user_id: Identifier of the trader placing the order.
-    - currency_pair: The FX pair being traded (e.g., "EUR/USD").
-    - option_type: "CALL" or "PUT".
-    - spot_price: Current market price of the underlying currency pair.
-    - strike_price: Agreed exercise price of the option.
-    - option_premium: Price paid per unit of the option.
-    - contract_size: Number of units per lot.
-    - lot_quantity: Number of lots purchased.
-    - expiry_date: Date when the option contract expires.
+from django.db import transaction
+from django.utils import timezone
 
-    Outputs:
-    - Returns a newly created FxOptionOrder instance.
-    - Persists both order and position records in the database.
-"""
+from ...models import FxOptionOrder, FxOptionPosition
+from .FxAccountLedgerService import AccountLedgerService
+
 
 class FxOptionOrderEngineService:
+    """
+    FX Option Order Engine (BUY ONLY)
+
+    - Creates ONE order
+    - Creates ONE position
+    - No SELL logic
+    - Premium is max loss
+    """
+
     @staticmethod
+    @transaction.atomic
     def place_buy_order(
         *,
         user_id: int,
@@ -30,12 +27,19 @@ class FxOptionOrderEngineService:
         option_premium: float,
         contract_size: int,
         lot_quantity: int,
-        expiry_date: date,
-    ) -> tuple[FxOptionOrder, FxOptionPosition]:
-        
-        total_premium = option_premium * contract_size * lot_quantity
-        
-        # 1️⃣ Create Order
+        expiry_date,
+    ):
+        # --------------------------------------------------
+        # 1️⃣ Required premium (max loss)
+        # --------------------------------------------------
+        total_premium_paid = option_premium * contract_size * lot_quantity
+
+        if total_premium_paid <= 0:
+            raise Exception("Invalid premium calculation")
+
+        # --------------------------------------------------
+        # 2️⃣ Create ORDER (BUY)
+        # --------------------------------------------------
         order = FxOptionOrder.objects.create(
             user_id=user_id,
             currency_pair=currency_pair,
@@ -45,20 +49,14 @@ class FxOptionOrderEngineService:
             option_premium=option_premium,
             contract_size=contract_size,
             lot_quantity=lot_quantity,
-            total_premium_paid=total_premium,
+            total_premium_paid=total_premium_paid,
             expiry_date=expiry_date,
-            status="OPEN",
-            )
-        
-        # AFTER order is created
-        AccountLedgerService.debit(
-            user_id=user_id,
-            amount=total_premium,
-            reason="FX_OPTION_PREMIUM",
-            reference_id=order.id
+            created_at=timezone.now(),
         )
-        
-        # 2️⃣ Create Position
+
+        # --------------------------------------------------
+        # 3️⃣ Create POSITION (OPEN)
+        # --------------------------------------------------
         position = FxOptionPosition.objects.create(
             user_id=user_id,
             currency_pair=currency_pair,
@@ -67,9 +65,19 @@ class FxOptionOrderEngineService:
             option_premium=option_premium,
             contract_size=contract_size,
             lot_quantity=lot_quantity,
-            total_premium_paid=total_premium,
+            total_premium_paid=total_premium_paid,
             expiry_date=expiry_date,
             is_open=True,
-         )
-        
+        )
+
+        # --------------------------------------------------
+        # 4️⃣ Ledger debit (PREMIUM ONLY)
+        # --------------------------------------------------
+        AccountLedgerService.debit(
+            user_id=user_id,
+            amount=total_premium_paid,
+            reason="FX_OPTION_PREMIUM",
+            reference_id=order.id,
+        )
+
         return order, position
