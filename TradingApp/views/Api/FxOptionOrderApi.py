@@ -10,7 +10,7 @@ from ..Services.FxCurrencyService import FxCurrencyService
 from ..Services.FxOptionPricingService import FxOptionPricingService
 from ...models import AccountBalance, FxOptionPosition
 
-
+CONTRACT_SIZE = 10000 # No of units per lot
 class FxOptionOrderApi(APIView):
     def post(self, request):
         try:
@@ -21,7 +21,7 @@ class FxOptionOrderApi(APIView):
             currency_pair = request.data["currency_pair"]
             option_type = request.data["option_type"].upper()
             lot_quantity = int(request.data["lot_quantity"])
-            contract_size = int(request.data["contract_size"])
+            contract_size = CONTRACT_SIZE
             expiry_date = datetime.strptime(
                 request.data["expiry_date"], "%Y-%m-%d"
             ).date()
