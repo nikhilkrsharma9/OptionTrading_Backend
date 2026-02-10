@@ -135,6 +135,7 @@ class FxOptionOrderApi(APIView):
 
             return Response(
                 {
+                    "user_id": user_id,
                     "order_id": order.id,
                     "position_id": position.id,
                     "status": "OPEN",
@@ -142,6 +143,7 @@ class FxOptionOrderApi(APIView):
                     "option_type": option_type,
                     "strike_price": strike_price,
                     "spot_price": spot_price,
+                    "lot": lot_quantity,
                     "option_premium": option_premium,
                     "total_premium_paid": required_premium,
                     "expiry_date": expiry_date
