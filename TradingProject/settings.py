@@ -148,7 +148,7 @@ API_BASE_URL = env('API_BASE_URL')
 #===============================================
 ####### redis configuration for short term storage
 #===================================================
-CURRENCY_TTL = env.int('CURRENCY_TTL', default=60*60)
+CURRENCY_TTL = env.int('CURRENCY_TTL', default=60*10)
 
 CACHES = {
     "default": {
