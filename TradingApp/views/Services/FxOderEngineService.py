@@ -27,7 +27,7 @@ class FxOptionOrderEngineService:
         option_premium: float,
         contract_size: int,
         lot_quantity: int,
-        expiry_date,
+        expiry_datetime,
     ):
         # --------------------------------------------------
         # 1️⃣ Required premium (max loss)
@@ -50,7 +50,8 @@ class FxOptionOrderEngineService:
             contract_size=contract_size,
             lot_quantity=lot_quantity,
             total_premium_paid=total_premium_paid,
-            expiry_date=expiry_date,
+            expiry_datetime=expiry_datetime,
+            status="OPEN",
             created_at=timezone.now(),
         )
 
@@ -66,7 +67,7 @@ class FxOptionOrderEngineService:
             contract_size=contract_size,
             lot_quantity=lot_quantity,
             total_premium_paid=total_premium_paid,
-            expiry_date=expiry_date,
+            expiry_datetime=expiry_datetime,
             is_open=True,
         )
 

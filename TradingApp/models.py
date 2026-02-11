@@ -16,7 +16,7 @@ class FxOptionOrder(models.Model):
     contract_size = models.IntegerField()
     lot_quantity = models.IntegerField()
     total_premium_paid = models.FloatField()
-    expiry_date = models.DateField()
+    expiry_datetime = models.DateTimeField()
     status = models.CharField(max_length=10, choices=ORDER_STATUS)
     created_at = models.DateTimeField(auto_now_add=True)
     
@@ -30,7 +30,7 @@ class FxOptionPosition(models.Model):
     contract_size = models.IntegerField()
     lot_quantity = models.IntegerField()
     total_premium_paid = models.FloatField()
-    expiry_date = models.DateField()
+    expiry_datetime = models.DateTimeField()
     close_price = models.FloatField(null=True, blank=True)
     closed_at = models.DateTimeField(null=True, blank=True)
     is_open = models.BooleanField(default=True)

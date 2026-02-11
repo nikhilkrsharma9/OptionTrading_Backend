@@ -1,7 +1,7 @@
 from django.db import transaction
 from django.utils import timezone
 
-from ...models import FxOptionPosition
+from ...models import FxOptionOrder, FxOptionPosition
 from .FxCurrencyService import FxCurrencyService
 from .FxOptionPnLService import FxOptionPnLService
 from .FxAccountLedgerService import AccountLedgerService
@@ -18,7 +18,7 @@ class FxOptionCloseService:
 
     @staticmethod
     @transaction.atomic
-    def close_position(*, position_id: int):
+    def close_position(*, position_id: int, order_status: str = "CLOSED"):
         # --------------------------------------------------
         # 1️⃣ Lock & load position
         # --------------------------------------------------
@@ -56,6 +56,23 @@ class FxOptionCloseService:
         position.realized_pnl = realized_pnl
         position.save()
 
+        # Keep order lifecycle status in sync with the position lifecycle.
+        matching_order = FxOptionOrder.objects.filter(
+            user_id=position.user_id,
+            currency_pair=position.currency_pair,
+            option_type=position.option_type,
+            strike_price=position.strike_price,
+            option_premium=position.option_premium,
+            contract_size=position.contract_size,
+            lot_quantity=position.lot_quantity,
+            total_premium_paid=position.total_premium_paid,
+            expiry_datetime=position.expiry_datetime,
+            status="OPEN",
+        ).order_by("-created_at").first()
+        if matching_order:
+            matching_order.status = order_status
+            matching_order.save(update_fields=["status"])
+
         # --------------------------------------------------
         # 5️⃣ Credit profit ONLY
         # --------------------------------------------------
@@ -69,7 +86,7 @@ class FxOptionCloseService:
 
         return {
             "position_id": position.id,
-            "status": "CLOSED",
+            "status": order_status,
             "close_price": close_price,
             "realized_pnl": realized_pnl,
         }

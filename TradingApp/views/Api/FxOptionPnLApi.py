@@ -4,7 +4,9 @@ from rest_framework import status
 
 from ..Services.FxOptionPnLService import FxOptionPnLService
 from ..Services.FxCurrencyService import FxCurrencyService
+from ..Services.FxOptionCloseService import FxOptionCloseService
 from ...models import FxOptionPosition
+from django.utils import timezone
 
 
 class FxOptionPnLApi(APIView):
@@ -22,6 +24,22 @@ class FxOptionPnLApi(APIView):
                 is_open=True
             )
 
+            if position.expiry_datetime <= timezone.now():
+                result = FxOptionCloseService.close_position(
+                    position_id=position.id,
+                    order_status="EXPIRED",
+                )
+                return Response(
+                    {
+                        "position_id": position.id,
+                        "status": "EXPIRED",
+                        "detail": "Position expired and was auto-settled.",
+                        "realized_pnl": result["realized_pnl"],
+                        "close_price": result["close_price"],
+                    },
+                    status=status.HTTP_200_OK,
+                )
+
             # --------------------------------------------------
             # 2️⃣ Get live FX pair price (SERVER AUTHORITY)
             # --------------------------------------------------
@@ -38,7 +56,8 @@ class FxOptionPnLApi(APIView):
                 strike_price=position.strike_price,
                 contract_size=position.contract_size,
                 lot_quantity=position.lot_quantity,
-                total_premium_paid=position.total_premium_paid
+                total_premium_paid=position.total_premium_paid,
+                expiry_datetime=position.expiry_datetime
             )
 
             return Response({
@@ -47,6 +66,7 @@ class FxOptionPnLApi(APIView):
                 "option_type": position.option_type,
                 "spot_price": spot_price,
                 "strike_price": position.strike_price,
+                "expiry_datetime": position.expiry_datetime,
                 "unrealized_pnl": pnl
             })
 

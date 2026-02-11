@@ -15,21 +15,17 @@ class FxOptionExpiryService:
     """
 
     @staticmethod
-    def close_expired_positions():
+    def close_expired_positions(user_id: int | None = None):
         now = timezone.now()
 
-        # --------------------------------------------------
-        # 1️⃣ Fetch expired & open positions
-        # --------------------------------------------------
-        expired_positions = (
-            FxOptionPosition.objects
-            .filter(is_open=True, expiry_date__lte=now.date())
-            .values_list("id", flat=True)
+        queryset = FxOptionPosition.objects.filter(
+            is_open=True,
+            expiry_datetime__lte=now,
         )
+        if user_id is not None:
+            queryset = queryset.filter(user_id=user_id)
+        expired_positions = queryset.values_list("id", flat=True)
 
-        # --------------------------------------------------
-        # 2️⃣ Close one-by-one safely
-        # --------------------------------------------------
         results = {
             "closed": 0,
             "errors": 0,
@@ -39,11 +35,11 @@ class FxOptionExpiryService:
             try:
                 with transaction.atomic():
                     FxOptionCloseService.close_position(
-                        position_id=position_id
+                        position_id=position_id,
+                        order_status="EXPIRED",
                     )
                 results["closed"] += 1
             except Exception:
-                # Ignore already-closed or transient errors
                 results["errors"] += 1
 
         return results
