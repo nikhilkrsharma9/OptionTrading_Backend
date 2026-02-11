@@ -55,7 +55,7 @@ API_PAGES = {
         ],
     },
     "account-balance": {
-        "title": "Wallet Snapshot",
+        "title": "Account Balance",
         "method": "GET",
         "path": "/accountBalance/{user_id}",
         "fields": [
@@ -118,7 +118,7 @@ def crm_home(request):
             "method": config["method"],
             "path": config["path"],
         })
-    return render(request, "crm_home.html", {"pages": pages})
+    return render(request, "crm_home.html", {"pages": pages, "active_page": "home"})
 
 
 def crm_api_page(request, api_key: str):
@@ -131,5 +131,10 @@ def crm_api_page(request, api_key: str):
         {
             "api_key": api_key,
             "endpoint": config,
+            "active_page": api_key,
         },
     )
+
+
+def api_forms_page(request):
+    return render(request, "api_forms.html", {"active_page": "api-forms"})

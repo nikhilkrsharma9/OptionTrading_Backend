@@ -1,172 +1,168 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{{ endpoint.title }} - FX Portal</title>
-    <style>
-        :root {
-            --bg: #edf4fb;
-            --panel: #ffffff;
-            --ink: #142238;
-            --muted: #5a6a80;
-            --line: #d1deef;
-            --brand: #0b3b66;
-            --brand2: #127a6f;
-            --good: #16a34a;
-            --bad: #dc2626;
-            --chip: #f2f7ff;
-        }
-        * { box-sizing: border-box; }
-        body {
-            margin: 0;
-            padding: 20px;
-            font-family: "Trebuchet MS", "Segoe UI", sans-serif;
-            color: var(--ink);
-            background:
-                radial-gradient(80% 60% at 10% 0, #dbeafe, transparent),
-                radial-gradient(80% 60% at 95% 100%, #d1fae5, transparent),
-                var(--bg);
-        }
-        .wrap { max-width: 1200px; margin: 0 auto; display: grid; gap: 12px; }
-        .top {
-            border-radius: 14px;
-            padding: 15px 16px;
-            color: #f8fafc;
-            background: linear-gradient(110deg, #0f1f34, #1f3658 60%, #1f6b73);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-        .top h1 { margin: 0; font-size: 1.25rem; }
-        .top p { margin: 4px 0 0; color: #d6e2f2; font-size: 0.88rem; }
-        .top a {
-            text-decoration: none;
-            color: #fff;
-            border: 1px solid #8aa0be;
-            border-radius: 8px;
-            padding: 7px 10px;
-            font-size: 0.85rem;
-            font-weight: 700;
-        }
-        .layout {
-            display: grid;
-            grid-template-columns: 1.2fr 1fr 1.2fr;
-            gap: 12px;
-        }
-        .panel {
-            background: var(--panel);
-            border: 1px solid var(--line);
-            border-radius: 12px;
-            overflow: hidden;
-        }
-        .panel h2 {
-            margin: 0;
-            padding: 10px 12px;
-            font-size: 0.95rem;
-            border-bottom: 1px solid var(--line);
-            background: #f8fbff;
-        }
-        .body { padding: 10px; display: grid; gap: 8px; }
-        .hint {
-            margin: 0;
-            color: var(--muted);
-            font-size: 0.84rem;
-            background: #f8fbff;
-            border: 1px dashed #b8c8dd;
-            border-radius: 8px;
-            padding: 8px;
-        }
-        form { display: grid; gap: 7px; }
-        label { display: grid; gap: 3px; font-size: 0.83rem; }
-        input, select, button {
-            width: 100%;
-            border: 1px solid #c4d1e2;
-            border-radius: 8px;
-            padding: 8px;
-            font-size: 0.9rem;
-        }
-        .btn-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-        .btn-row.double { grid-template-columns: repeat(2, 1fr); }
-        button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
-        .btn-main { background: linear-gradient(90deg, var(--brand), var(--brand2)); }
-        .btn-demo { background: #0ea5e9; }
-        .btn-clear { background: #64748b; }
-        .btn-call { background: linear-gradient(90deg, #15803d, #22c55e); }
-        .btn-put { background: linear-gradient(90deg, #b91c1c, #ef4444); }
-        .error { margin: 0; color: var(--bad); font-size: 0.82rem; min-height: 1em; }
+{% extends "crm_base.html" %}
 
-        .group {
-            border: 1px solid var(--line);
-            border-radius: 8px;
-            overflow: hidden;
-            background: #fcfdff;
-        }
-        .group h3 {
-            margin: 0;
-            padding: 7px 8px;
-            font-size: 0.8rem;
-            text-transform: uppercase;
-            color: #445974;
-            border-bottom: 1px solid var(--line);
-            background: #f2f7ff;
-        }
-        .cards {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-            gap: 6px;
-            padding: 8px;
-        }
-        .kv {
-            border: 1px solid var(--line);
-            border-radius: 8px;
-            padding: 6px;
-            background: var(--chip);
-        }
-        .kv strong {
-            display: block;
-            font-size: 0.72rem;
-            color: #5f728d;
-            text-transform: uppercase;
-        }
-        .kv span {
-            display: block;
-            font-size: 0.85rem;
-            margin-top: 2px;
-            word-break: break-word;
-        }
-        .empty { padding: 8px; font-size: 0.84rem; color: var(--muted); }
-        .result-badge {
-            border-radius: 999px;
-            color: #fff;
-            font-size: 0.8rem;
-            font-weight: 700;
-            display: inline-block;
-            padding: 6px 10px;
-            margin: 8px;
-        }
-        .good { background: var(--good); }
-        .bad { background: var(--bad); }
+{% block title %}{{ endpoint.title }} - FX Trading CRM{% endblock %}
+{% block header_title %}{{ endpoint.title }}{% endblock %}
+{% block header_subtitle %}Submit request payloads and review structured response cards{% endblock %}
 
-        @media (max-width: 980px) {
-            .layout { grid-template-columns: 1fr; }
-            .btn-row { grid-template-columns: 1fr; }
-        }
-    </style>
-</head>
-<body>
-<div class="wrap">
-    <header class="top">
-        <div>
-            <h1>{{ endpoint.title }}</h1>
-            <p>Complete the form and review clean results on the right.</p>
-        </div>
-        <a href="/crm">Back</a>
-    </header>
+{% block page_styles %}
+.layout {
+    display: grid;
+    grid-template-columns: minmax(360px, 0.95fr) minmax(460px, 1.35fr);
+    gap: 12px;
+    align-items: start;
+}
 
-    <section class="layout">
+.left-stack {
+    display: grid;
+    gap: 12px;
+    position: sticky;
+    top: 10px;
+    z-index: 4;
+}
+
+.panel {
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid var(--crm-line);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: var(--crm-shadow);
+    backdrop-filter: blur(8px);
+}
+
+.panel h2 {
+    margin: 0;
+    padding: 10px 12px;
+    font-size: 0.94rem;
+    border-bottom: 1px solid var(--crm-line);
+    background: #f8fafc;
+}
+
+.body { padding: 10px; display: grid; gap: 8px; }
+.hint {
+    margin: 0;
+    color: var(--crm-muted);
+    font-size: 0.82rem;
+    background: #f8fafc;
+    border: 1px dashed #c5d3e5;
+    border-radius: 8px;
+    padding: 8px;
+}
+
+form { display: grid; gap: 7px; }
+label { display: grid; gap: 3px; font-size: 0.82rem; }
+input, select, button {
+    width: 100%;
+    border: 1px solid #c8d5e6;
+    border-radius: 8px;
+    padding: 8px;
+    font-size: 0.88rem;
+}
+
+button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
+.btn-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.btn-row.double { grid-template-columns: repeat(2, 1fr); }
+.btn-main { background: linear-gradient(90deg, var(--crm-brand), var(--crm-brand-2)); }
+.btn-demo { background: #0369a1; }
+.btn-clear { background: #64748b; }
+.btn-call { background: linear-gradient(90deg, #166534, #22c55e); }
+.btn-put { background: linear-gradient(90deg, #b91c1c, #ef4444); }
+.error { margin: 0; color: #dc2626; font-size: 0.82rem; min-height: 1em; }
+
+.group {
+    border: 1px solid var(--crm-line);
+    border-radius: 8px;
+    overflow: hidden;
+    background: #fcfdff;
+}
+
+.group h3 {
+    margin: 0;
+    padding: 7px 8px;
+    font-size: 0.79rem;
+    text-transform: uppercase;
+    color: #475569;
+    border-bottom: 1px solid var(--crm-line);
+    background: #f1f5f9;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 6px;
+    padding: 8px;
+}
+
+.cards.ledger-mode {
+    display: block;
+}
+
+.ledger-list {
+    display: grid;
+    gap: 8px;
+    padding: 0;
+    overflow-x: auto;
+}
+
+.ledger-row {
+    border: 1px solid var(--crm-line);
+    border-radius: 8px;
+    background: #f8fbff;
+    padding: 8px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 6px;
+}
+
+.result-panel .body {
+    max-height: var(--result-max-h, 72vh);
+    overflow: auto;
+}
+
+.kv {
+    border: 1px solid var(--crm-line);
+    border-radius: 8px;
+    padding: 6px;
+    background: #f8fbff;
+}
+
+.kv strong {
+    display: block;
+    font-size: 0.72rem;
+    color: var(--crm-muted);
+    text-transform: uppercase;
+}
+
+.kv span { display: block; font-size: 0.84rem; margin-top: 2px; word-break: break-word; }
+.empty { padding: 8px; font-size: 0.82rem; color: var(--crm-muted); }
+
+.result-badge {
+    border-radius: 999px;
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    display: inline-block;
+    padding: 6px 10px;
+    margin: 8px;
+}
+
+.good { background: #16a34a; }
+.bad { background: #dc2626; }
+
+@media (max-width: 1180px) {
+    .layout { grid-template-columns: 1fr; }
+    .btn-row { grid-template-columns: 1fr; }
+    .left-stack { position: static; }
+    .result-panel .body { max-height: none; }
+}
+
+@media (max-width: 760px) {
+    .ledger-row { grid-template-columns: 1fr; }
+}
+{% endblock %}
+
+{% block content %}
+<section class="layout">
+    <div class="left-stack">
         <article class="panel">
             <h2>Action Form</h2>
             <div class="body">
@@ -184,7 +180,6 @@
                 <p class="error" id="error-box"></p>
             </div>
         </article>
-
         <article class="panel">
             <h2>Your Input</h2>
             <div class="body">
@@ -195,28 +190,30 @@
                 </div>
             </div>
         </article>
+    </div>
 
-        <article class="panel">
-            <h2>Result</h2>
-            <div class="body">
-                <div class="group">
-                    <h3>Summary</h3>
-                    <div id="status-badge-wrap"><span class="result-badge" style="background:#64748b;">Waiting</span></div>
-                    <div class="cards" id="summary-cards"></div>
-                    <div class="empty" id="summary-empty">No result yet.</div>
-                </div>
-                <div class="group">
-                    <h3>More Details</h3>
-                    <div class="cards" id="data-cards"></div>
-                    <div class="empty" id="data-empty">No details yet.</div>
-                </div>
+    <article class="panel result-panel">
+        <h2>Result</h2>
+        <div class="body">
+            <div class="group">
+                <h3>Summary</h3>
+                <div id="status-badge-wrap"><span class="result-badge" style="background:#64748b;">Waiting</span></div>
+                <div class="cards" id="summary-cards"></div>
+                <div class="empty" id="summary-empty">No result yet.</div>
             </div>
-        </article>
-    </section>
-</div>
+            <div class="group">
+                <h3>More Details</h3>
+                <div class="cards" id="data-cards"></div>
+                <div class="empty" id="data-empty">No details yet.</div>
+            </div>
+        </div>
+    </article>
+</section>
 
 {{ endpoint|json_script:"endpoint-data" }}
+{% endblock %}
 
+{% block page_scripts %}
 <script>
     const endpoint = JSON.parse(document.getElementById("endpoint-data").textContent);
     const FIELD_LABELS = {
@@ -304,6 +301,7 @@
     }
 
     function setCards(container, emptyEl, entries) {
+        container.classList.remove("ledger-mode");
         container.innerHTML = "";
         if (!entries.length) {
             emptyEl.style.display = "block";
@@ -311,6 +309,29 @@
         }
         emptyEl.style.display = "none";
         entries.forEach((entry) => container.appendChild(makeCard(entry.key, entry.value)));
+    }
+
+    function renderLedgerGroups(container, emptyEl, rows) {
+        container.classList.add("ledger-mode");
+        container.innerHTML = "";
+        if (!Array.isArray(rows) || !rows.length) {
+            emptyEl.style.display = "block";
+            return;
+        }
+        emptyEl.style.display = "none";
+        const list = document.createElement("div");
+        list.className = "ledger-list";
+        rows.forEach((row) => {
+            const group = document.createElement("div");
+            group.className = "ledger-row";
+            const keys = ["amount", "type", "reason", "time", "balance_after"];
+            keys.forEach((key) => {
+                const value = row && row[key] !== undefined && row[key] !== null ? row[key] : "-";
+                group.appendChild(makeCard(key, value));
+            });
+            list.appendChild(group);
+        });
+        container.appendChild(list);
     }
 
     function flatten(data, prefix = "") {
@@ -346,6 +367,15 @@
         if (endpoint.fields.some((f) => f.name === "option_type")) {
             optionButtons.style.display = "grid";
         }
+    }
+
+    function updateResultPanelHeight() {
+        const resultBody = document.querySelector(".result-panel .body");
+        if (!resultBody) return;
+        const rect = resultBody.getBoundingClientRect();
+        const available = Math.floor(window.innerHeight - rect.top - 16);
+        const bounded = Math.max(220, available);
+        document.documentElement.style.setProperty("--result-max-h", `${bounded}px`);
     }
 
     function getValues() {
@@ -395,6 +425,11 @@
     function splitResponse(status, body) {
         const success = status >= 200 && status < 300;
         const summary = [{ key: "status", value: success ? "Success" : "Failed" }];
+
+        if (Array.isArray(body)) {
+            summary.push({ key: "records", value: body.length });
+            return { success, summary, detail: body.map((item, i) => ({ key: `item_${i + 1}`, value: JSON.stringify(item) })) };
+        }
 
         if (body && typeof body === "object") {
             if (body.message) summary.push({ key: "message", value: body.message });
@@ -448,7 +483,11 @@
             const parsed = splitResponse(response.status, body);
             showBadge(parsed.success, parsed.success ? "Completed" : "Needs Attention");
             setCards(summaryCards, summaryEmpty, parsed.summary);
-            setCards(dataCards, dataEmpty, parsed.detail);
+            if (endpoint.path.includes("/accountLedger") && Array.isArray(body)) {
+                renderLedgerGroups(dataCards, dataEmpty, body);
+            } else {
+                setCards(dataCards, dataEmpty, parsed.detail);
+            }
         } catch (error) {
             errorBox.textContent = error.message;
             showBadge(false, "Failed");
@@ -469,6 +508,8 @@
     });
 
     renderForm();
+    updateResultPanelHeight();
+    window.addEventListener("resize", updateResultPanelHeight);
+    window.addEventListener("scroll", updateResultPanelHeight, { passive: true });
 </script>
-</body>
-</html>
+{% endblock %}

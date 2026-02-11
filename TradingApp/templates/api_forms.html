@@ -1,229 +1,106 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>FX Option Trading CRM</title>
-    <style>
-        :root {
-            --bg-1: #f3efe4;
-            --bg-2: #f8fafc;
-            --panel: #ffffff;
-            --ink: #18212f;
-            --muted: #5d6979;
-            --line: #d7deea;
-            --brand: #0b3b66;
-            --brand-2: #127a6f;
-            --warn: #9f1239;
-            --shadow: 0 14px 30px rgba(11, 59, 102, 0.12);
-        }
+{% extends "crm_base.html" %}
 
-        * { box-sizing: border-box; }
+{% block title %}All API Forms - FX Trading CRM{% endblock %}
+{% block header_title %}API Console{% endblock %}
+{% block header_subtitle %}Run all trading endpoints from a single CRM workspace{% endblock %}
 
-        body {
-            margin: 0;
-            min-height: 100vh;
-            font-family: "Trebuchet MS", "Segoe UI", sans-serif;
-            color: var(--ink);
-            background:
-                radial-gradient(80% 60% at 10% 0%, #dbeafe, transparent),
-                radial-gradient(80% 60% at 90% 100%, #d1fae5, transparent),
-                linear-gradient(135deg, var(--bg-1), var(--bg-2));
-            padding: 24px;
-        }
+{% block page_styles %}
+.board {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 14px;
+}
 
-        .crm-shell {
-            max-width: 1400px;
-            margin: 0 auto;
-            display: grid;
-            gap: 16px;
-        }
+.section {
+    background: var(--crm-panel);
+    border: 1px solid var(--crm-line);
+    border-radius: 14px;
+    box-shadow: var(--crm-shadow);
+    overflow: hidden;
+}
 
-        .topbar {
-            background: linear-gradient(120deg, var(--brand), #155e75);
-            color: #f8fafc;
-            border-radius: 16px;
-            padding: 18px 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: var(--shadow);
-            flex-wrap: wrap;
-            gap: 12px;
-        }
+.section-head {
+    margin: 0;
+    padding: 12px 14px;
+    background: linear-gradient(90deg, #ecfeff, #f0f9ff);
+    border-bottom: 1px solid var(--crm-line);
+    font-size: 0.95rem;
+}
 
-        .title {
-            margin: 0;
-            font-size: 1.35rem;
-            letter-spacing: 0.2px;
-        }
+.section-body { padding: 12px; display: grid; gap: 10px; }
 
-        .subtitle {
-            margin: 2px 0 0;
-            opacity: 0.92;
-            font-size: 0.9rem;
-        }
+.form-card {
+    border: 1px solid var(--crm-line);
+    border-radius: 10px;
+    padding: 10px;
+    background: #fcfdff;
+}
 
-        .stats {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(130px, 1fr));
-            gap: 10px;
-            min-width: 350px;
-        }
+.form-card h3 { margin: 0; font-size: 0.93rem; }
 
-        .stat {
-            background: rgba(255, 255, 255, 0.15);
-            padding: 10px;
-            border-radius: 10px;
-            border: 1px solid rgba(255, 255, 255, 0.25);
-        }
+.meta {
+    margin: 2px 0 8px;
+    color: var(--crm-muted);
+    font-size: 0.8rem;
+    word-break: break-all;
+}
 
-        .stat strong {
-            display: block;
-            font-size: 0.78rem;
-            font-weight: 700;
-            opacity: 0.9;
-        }
+form { display: grid; gap: 6px; }
+.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 
-        .stat span {
-            display: block;
-            font-size: 1rem;
-            margin-top: 4px;
-        }
+label { display: grid; gap: 3px; font-size: 0.82rem; color: #243041; }
 
-        .board {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 14px;
-        }
+input, select, button {
+    border: 1px solid #c6d3e6;
+    border-radius: 8px;
+    padding: 7px 9px;
+    font-size: 0.86rem;
+    width: 100%;
+}
 
-        .section {
-            background: var(--panel);
-            border: 1px solid var(--line);
-            border-radius: 14px;
-            box-shadow: var(--shadow);
-            overflow: hidden;
-        }
+input:focus, select:focus {
+    outline: 2px solid #bae6fd;
+    border-color: #38bdf8;
+}
 
-        .section-head {
-            margin: 0;
-            padding: 12px 14px;
-            background: linear-gradient(90deg, #ecfeff, #f0f9ff);
-            border-bottom: 1px solid var(--line);
-            font-size: 0.96rem;
-            letter-spacing: 0.3px;
-        }
+button {
+    border: 0;
+    background: linear-gradient(90deg, var(--crm-brand), var(--crm-brand-2));
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 2px;
+}
 
-        .section-body {
-            padding: 12px;
-            display: grid;
-            gap: 10px;
-        }
+.err {
+    margin: 6px 0 0;
+    color: #be123c;
+    font-size: 0.8rem;
+    min-height: 1em;
+}
 
-        .form-card {
-            border: 1px solid var(--line);
-            border-radius: 10px;
-            padding: 10px;
-            background: #fcfdff;
-        }
+pre {
+    margin: 6px 0 0;
+    background: #0f172a;
+    color: #e2e8f0;
+    border-radius: 8px;
+    padding: 8px;
+    min-height: 92px;
+    max-height: 190px;
+    overflow: auto;
+    font-size: 0.76rem;
+}
 
-        .form-card h3 {
-            margin: 0;
-            font-size: 0.95rem;
-        }
+@media (max-width: 640px) {
+    .row-2 { grid-template-columns: 1fr; }
+}
+{% endblock %}
 
-        .meta {
-            margin: 2px 0 8px;
-            color: var(--muted);
-            font-size: 0.8rem;
-            word-break: break-all;
-        }
+{% block content %}
+<section class="board" id="forms-root"></section>
+{% endblock %}
 
-        form {
-            display: grid;
-            gap: 6px;
-        }
-
-        .row-2 {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 6px;
-        }
-
-        label {
-            display: grid;
-            gap: 3px;
-            font-size: 0.82rem;
-            color: #243041;
-        }
-
-        input, select, button {
-            border: 1px solid #c6d3e6;
-            border-radius: 8px;
-            padding: 7px 9px;
-            font-size: 0.86rem;
-            width: 100%;
-        }
-
-        input:focus, select:focus {
-            outline: 2px solid #bae6fd;
-            border-color: #38bdf8;
-        }
-
-        button {
-            border: 0;
-            background: linear-gradient(90deg, var(--brand), var(--brand-2));
-            color: #fff;
-            font-weight: 700;
-            cursor: pointer;
-            margin-top: 2px;
-        }
-
-        button:hover { filter: brightness(1.03); }
-
-        .err {
-            margin: 6px 0 0;
-            color: var(--warn);
-            font-size: 0.8rem;
-            min-height: 1em;
-        }
-
-        pre {
-            margin: 6px 0 0;
-            background: #0f172a;
-            color: #e2e8f0;
-            border-radius: 8px;
-            padding: 8px;
-            min-height: 92px;
-            max-height: 190px;
-            overflow: auto;
-            font-size: 0.76rem;
-        }
-
-        @media (max-width: 640px) {
-            body { padding: 14px; }
-            .stats { min-width: 100%; grid-template-columns: 1fr; }
-            .row-2 { grid-template-columns: 1fr; }
-        }
-    </style>
-</head>
-<body>
-<div class="crm-shell">
-    <header class="topbar">
-        <div>
-            <h1 class="title">FX Option Trading CRM</h1>
-            <p class="subtitle">Dealing desk for pricing, risk approval, order execution, client wallet, and position tracking</p>
-        </div>
-        <div class="stats">
-            <div class="stat"><strong>DESK</strong><span>Live API Console</span></div>
-            <div class="stat"><strong>WORKFLOW</strong><span>Price -> Risk -> Order</span></div>
-            <div class="stat"><strong>ENDPOINTS</strong><span id="api-count">11 Active</span></div>
-        </div>
-    </header>
-
-    <main class="board" id="forms-root"></main>
-</div>
-
+{% block page_scripts %}
 <script>
     const sections = [
         {
@@ -320,7 +197,7 @@
                     ]
                 },
                 {
-                    title: "Wallet Snapshot",
+                    title: "Account Balance",
                     method: "GET",
                     path: "/accountBalance/{user_id}",
                     fields: [
@@ -353,8 +230,6 @@
     ];
 
     const root = document.getElementById("forms-root");
-    const apiCount = sections.reduce((sum, section) => sum + section.items.length, 0);
-    document.getElementById("api-count").textContent = `${apiCount} Active`;
 
     function getCookie(name) {
         const cookieValue = document.cookie
@@ -477,5 +352,4 @@
         root.appendChild(shell);
     });
 </script>
-</body>
-</html>
+{% endblock %}

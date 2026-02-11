@@ -1,78 +1,223 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>FX Option Portal</title>
-    <style>
-        :root {
-            --bg: #eef4fb;
-            --panel: #ffffff;
-            --ink: #152238;
-            --muted: #5d6b80;
-            --line: #d2deee;
-            --brand: #0b3b66;
-            --brand2: #128074;
-        }
-        * { box-sizing: border-box; }
-        body {
-            margin: 0;
-            font-family: "Trebuchet MS", "Segoe UI", sans-serif;
-            background: radial-gradient(circle at 90% 0, #dbeafe, transparent), linear-gradient(135deg, #eff6ff, var(--bg));
-            color: var(--ink);
-            padding: 22px;
-        }
-        .wrap { max-width: 1150px; margin: 0 auto; }
-        .hero {
-            background: linear-gradient(110deg, #0f1f34, #1e3a5f 60%, #1f6b73);
-            color: #f8fafc;
-            border-radius: 14px;
-            padding: 18px;
-            margin-bottom: 14px;
-        }
-        .hero h1 { margin: 0; font-size: 1.5rem; }
-        .hero p { margin: 6px 0 0; color: #d4dfef; }
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 12px;
-        }
-        .card {
-            background: var(--panel);
-            border: 1px solid var(--line);
-            border-radius: 12px;
-            padding: 12px;
-        }
-        .card h2 { margin: 0; font-size: 1rem; }
-        .desc { margin: 6px 0 10px; color: var(--muted); font-size: 0.88rem; min-height: 34px; }
-        a {
-            text-decoration: none;
-            display: inline-block;
-            background: linear-gradient(90deg, var(--brand), var(--brand2));
-            color: #fff;
-            font-weight: 700;
-            padding: 8px 11px;
-            border-radius: 9px;
-            font-size: 0.85rem;
-        }
-    </style>
-</head>
-<body>
-    <div class="wrap">
-        <header class="hero">
-            <h1>FX Option Trading Portal</h1>
-            <p>Choose an action below to price options, place trades, check wallet updates, or monitor positions.</p>
-        </header>
+{% extends "crm_base.html" %}
 
-        <section class="grid">
-            {% for p in pages %}
-                <article class="card">
-                    <h2>{{ p.title }}</h2>
-                    <p class="desc">Open this page to complete this action with guided fields.</p>
-                    <a href="/crm/{{ p.key }}">Open</a>
-                </article>
-            {% endfor %}
-        </section>
-    </div>
-</body>
-</html>
+{% block title %}Dashboard - FX Trading CRM{% endblock %}
+{% block header_title %}Trading Dashboard{% endblock %}
+{% block header_subtitle %}Quick access to pricing, trade execution, wallet, and position monitoring{% endblock %}
+
+{% block page_styles %}
+.market-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.viz-panel {
+    background: var(--crm-panel);
+    border: 1px solid var(--crm-line);
+    border-radius: 12px;
+    padding: 12px;
+    box-shadow: var(--crm-shadow);
+}
+
+.viz-panel h2 {
+    margin: 0;
+    font-size: 0.95rem;
+}
+
+.viz-meta {
+    margin: 4px 0 10px;
+    color: var(--crm-muted);
+    font-size: 0.8rem;
+}
+
+.chart-stage {
+    height: 170px;
+    border-radius: 10px;
+    border: 1px solid #d7e5f6;
+    background:
+        linear-gradient(0deg, rgba(14, 165, 233, 0.05), rgba(14, 165, 233, 0.01)),
+        repeating-linear-gradient(90deg, transparent, transparent 23px, rgba(100, 116, 139, 0.08) 24px),
+        repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(100, 116, 139, 0.08) 28px);
+    display: flex;
+    align-items: flex-end;
+    gap: 5px;
+    padding: 8px;
+    overflow: hidden;
+}
+
+.candle {
+    width: 11px;
+    border-radius: 2px;
+    position: relative;
+    opacity: 0.95;
+}
+
+.candle.up { background: #16a34a; }
+.candle.down { background: #dc2626; }
+
+.ring-wrap {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: 10px;
+    align-items: center;
+}
+
+.ring {
+    width: 116px;
+    height: 116px;
+    border-radius: 50%;
+    background: conic-gradient(#0ea5e9 0 48%, #16a34a 48% 79%, #f59e0b 79% 100%);
+    position: relative;
+}
+
+.ring::after {
+    content: "";
+    position: absolute;
+    inset: 18px;
+    background: #fff;
+    border-radius: 50%;
+    border: 1px solid #dbe3ef;
+}
+
+.ring-label {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #0f172a;
+    z-index: 1;
+}
+
+.kpi-bars { display: grid; gap: 8px; }
+
+.kpi-line {
+    display: grid;
+    gap: 4px;
+}
+
+.kpi-line strong {
+    font-size: 0.78rem;
+    color: #334155;
+}
+
+.meter {
+    height: 8px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    overflow: hidden;
+}
+
+.meter span {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+}
+
+.m1 span { width: 76%; background: #0ea5e9; }
+.m2 span { width: 64%; background: #16a34a; }
+.m3 span { width: 38%; background: #f59e0b; }
+
+.cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 12px;
+}
+
+.quick-card {
+    background: var(--crm-panel);
+    border: 1px solid var(--crm-line);
+    border-radius: 12px;
+    padding: 12px;
+    box-shadow: var(--crm-shadow);
+}
+
+.quick-card h2 {
+    margin: 0;
+    font-size: 0.98rem;
+}
+
+.quick-card .meta {
+    margin: 6px 0;
+    color: var(--crm-muted);
+    font-size: 0.82rem;
+}
+
+.quick-card a {
+    text-decoration: none;
+    display: inline-block;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 0.82rem;
+    color: #fff;
+    font-weight: 700;
+    background: linear-gradient(90deg, var(--crm-brand), var(--crm-brand-2));
+}
+
+@media (max-width: 980px) {
+    .market-grid {
+        grid-template-columns: 1fr;
+    }
+}
+{% endblock %}
+
+{% block content %}
+<section class="market-grid">
+    <article class="viz-panel">
+        <h2>Live Market Motion</h2>
+        <p class="viz-meta">USDINR intraday movement (visual simulation)</p>
+        <div class="chart-stage" id="candle-stage"></div>
+    </article>
+    <article class="viz-panel">
+        <h2>Exposure Snapshot</h2>
+        <p class="viz-meta">Current desk mix and risk pressure</p>
+        <div class="ring-wrap">
+            <div class="ring"><span class="ring-label">11.2M</span></div>
+            <div class="kpi-bars">
+                <div class="kpi-line m1"><strong>CALL Volume 48%</strong><div class="meter"><span></span></div></div>
+                <div class="kpi-line m2"><strong>PUT Volume 31%</strong><div class="meter"><span></span></div></div>
+                <div class="kpi-line m3"><strong>Hedged 21%</strong><div class="meter"><span></span></div></div>
+            </div>
+        </div>
+    </article>
+</section>
+
+<section class="cards-grid">
+    {% for p in pages %}
+    <article class="quick-card">
+        <h2>{{ p.title }}</h2>
+        <p class="meta"><strong>{{ p.method }}</strong> {{ p.path }}</p>
+        <a href="/crm/{{ p.key }}">Open Module</a>
+    </article>
+    {% endfor %}
+</section>
+{% endblock %}
+
+{% block page_scripts %}
+<script>
+    (function drawCandles() {
+        const stage = document.getElementById("candle-stage");
+        if (!stage) return;
+        const series = [42, 53, 39, 58, 61, 49, 68, 64, 72, 57, 75, 70, 78, 74, 82];
+        series.forEach((v, i) => {
+            const prev = i === 0 ? v - 2 : series[i - 1];
+            const bar = document.createElement("div");
+            bar.className = `candle ${v >= prev ? "up" : "down"}`;
+            bar.style.height = `${Math.max(14, Math.min(90, v))}px`;
+            stage.appendChild(bar);
+            const wickEl = document.createElement("span");
+            wickEl.style.position = "absolute";
+            wickEl.style.left = "50%";
+            wickEl.style.transform = "translateX(-50%)";
+            wickEl.style.width = "2px";
+            wickEl.style.height = `${Math.max(18, Math.min(48, Math.floor(v / 2)))}px`;
+            wickEl.style.bottom = "0";
+            wickEl.style.background = "#64748b";
+            wickEl.style.borderRadius = "1px";
+            bar.appendChild(wickEl);
+        });
+    })();
+</script>
+{% endblock %}

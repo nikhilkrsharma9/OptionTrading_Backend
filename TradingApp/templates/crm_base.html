@@ -1,0 +1,288 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}FX Trading CRM{% endblock %}</title>
+    <style>
+        :root {
+            --crm-bg: #f1f5f9;
+            --crm-panel: #ffffff;
+            --crm-ink: #0f172a;
+            --crm-muted: #64748b;
+            --crm-line: #dbe3ef;
+            --crm-brand: #0b3b66;
+            --crm-brand-2: #0f766e;
+            --crm-side-bg: #0f172a;
+            --crm-side-ink: #e2e8f0;
+            --crm-side-muted: #94a3b8;
+            --crm-side-active: #0ea5e9;
+            --crm-footer: #f8fafc;
+            --crm-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+            color: var(--crm-ink);
+            background:
+                radial-gradient(90% 60% at 0% 0%, #dbeafe, transparent),
+                radial-gradient(90% 60% at 100% 100%, #d1fae5, transparent),
+                var(--crm-bg);
+        }
+
+        .crm-shell {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 250px 1fr;
+        }
+
+        .crm-sidebar {
+            background: linear-gradient(180deg, #0b1120, var(--crm-side-bg));
+            color: var(--crm-side-ink);
+            padding: 20px 14px;
+            border-right: 1px solid rgba(148, 163, 184, 0.2);
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .crm-logo {
+            margin: 0;
+            font-size: 1.05rem;
+            letter-spacing: 0.4px;
+        }
+
+        .crm-subtitle {
+            margin: 4px 0 0;
+            color: var(--crm-side-muted);
+            font-size: 0.82rem;
+        }
+
+        .crm-nav {
+            margin-top: 20px;
+            display: grid;
+            gap: 6px;
+        }
+
+        .crm-nav a {
+            text-decoration: none;
+            color: var(--crm-side-ink);
+            font-size: 0.88rem;
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 1px solid transparent;
+            background: rgba(148, 163, 184, 0.08);
+        }
+
+        .crm-nav a:hover {
+            border-color: rgba(14, 165, 233, 0.55);
+            background: rgba(14, 165, 233, 0.15);
+        }
+
+        .crm-nav a.active {
+            border-color: rgba(14, 165, 233, 0.75);
+            background: rgba(14, 165, 233, 0.2);
+            color: #f8fafc;
+            box-shadow: inset 2px 0 0 var(--crm-side-active);
+        }
+
+        .crm-main {
+            display: grid;
+            grid-template-rows: auto 1fr auto;
+            min-height: 100vh;
+            min-width: 0;
+        }
+
+        .crm-header {
+            border-bottom: 1px solid var(--crm-line);
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(4px);
+            padding: 14px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .crm-header h1 {
+            margin: 0;
+            font-size: 1.1rem;
+        }
+
+        .crm-header p {
+            margin: 3px 0 0;
+            color: var(--crm-muted);
+            font-size: 0.84rem;
+        }
+
+        .crm-badge {
+            display: inline-block;
+            border: 1px solid #bfdbfe;
+            color: #0b3b66;
+            background: #eff6ff;
+            border-radius: 999px;
+            padding: 6px 10px;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        .crm-header-right {
+            display: grid;
+            grid-template-columns: auto 170px;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .mini-chart {
+            width: 170px;
+            height: 46px;
+            border-radius: 8px;
+            border: 1px solid #cde0f7;
+            background: linear-gradient(180deg, #eff6ff, #f8fafc);
+            padding: 4px;
+        }
+
+        .mini-chart svg { width: 100%; height: 100%; display: block; }
+        .mini-chart path.line { fill: none; stroke: #0ea5e9; stroke-width: 2; }
+        .mini-chart path.area { fill: rgba(14, 165, 233, 0.15); }
+
+        .crm-content {
+            padding: 20px;
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .crm-footer {
+            border-top: 1px solid var(--crm-line);
+            background: var(--crm-footer);
+            color: var(--crm-muted);
+            font-size: 0.8rem;
+            padding: 10px 16px;
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 1100px) {
+            .crm-shell {
+                grid-template-columns: 1fr;
+            }
+
+            .crm-sidebar {
+                position: static;
+                height: auto;
+                border-right: 0;
+                border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+            }
+
+            .crm-nav {
+                display: flex;
+                gap: 8px;
+                overflow-x: auto;
+                padding-bottom: 4px;
+            }
+
+            .crm-nav a {
+                white-space: nowrap;
+                flex: 0 0 auto;
+            }
+
+            .crm-header-right {
+                grid-template-columns: 1fr;
+                width: 100%;
+            }
+
+            .mini-chart {
+                width: 100%;
+            }
+
+            .crm-content {
+                padding: 14px;
+            }
+        }
+
+        {% block page_styles %}{% endblock %}
+    </style>
+</head>
+<body>
+<div class="crm-shell">
+    <aside class="crm-sidebar">
+        <h2 class="crm-logo">FX Trade CRM</h2>
+        <p class="crm-subtitle">Deal desk operations and control center</p>
+        <nav class="crm-nav">
+            <a href="/crm" class="{% if active_page == 'home' %}active{% endif %}">Dashboard</a>
+            <a href="/crm/currency-price" class="{% if active_page == 'currency-price' %}active{% endif %}">FX Spot Feed</a>
+            <a href="/crm/option-price" class="{% if active_page == 'option-price' %}active{% endif %}">Premium Calculator</a>
+            <a href="/crm/risk-engine" class="{% if active_page == 'risk-engine' %}active{% endif %}">Risk Approval</a>
+            <a href="/crm/option-order" class="{% if active_page == 'option-order' %}active{% endif %}">Execute Option Buy</a>
+            <a href="/crm/option-pnl" class="{% if active_page == 'option-pnl' %}active{% endif %}">Position PnL Monitor</a>
+            <a href="/crm/account-balance" class="{% if active_page == 'account-balance' %}active{% endif %}">Account Balance</a>
+            <a href="/crm/account-ledger" class="{% if active_page == 'account-ledger' %}active{% endif %}">Ledger Statement</a>
+            <a href="/crm/account-deposit" class="{% if active_page == 'account-deposit' %}active{% endif %}">Deposit Funds</a>
+            <a href="/crm/account-credit" class="{% if active_page == 'account-credit' %}active{% endif %}">Credit Adjustment</a>
+            <a href="/crm/account-withdraw" class="{% if active_page == 'account-withdraw' %}active{% endif %}">Withdraw Funds</a>
+            <a href="/crm/option-close" class="{% if active_page == 'option-close' %}active{% endif %}">Force Close Position</a>
+            <a href="/apiForms" class="{% if active_page == 'api-forms' %}active{% endif %}">All API Forms</a>
+        </nav>
+    </aside>
+
+    <div class="crm-main">
+        <header class="crm-header">
+            <div>
+                <h1>{% block header_title %}FX Option Trading CRM{% endblock %}</h1>
+                <p>{% block header_subtitle %}Real-time pricing, risk controls, and client wallet operations{% endblock %}</p>
+            </div>
+            <div class="crm-header-right">
+                <span class="crm-badge">Trading Operations</span>
+                <div class="mini-chart">
+                    <svg id="header-sparkline" viewBox="0 0 160 38" preserveAspectRatio="none">
+                        <path class="area" id="header-sparkline-area"></path>
+                        <path class="line" id="header-sparkline-line"></path>
+                    </svg>
+                </div>
+            </div>
+        </header>
+
+        <main class="crm-content">
+            {% block content %}{% endblock %}
+        </main>
+
+        <footer class="crm-footer">
+            <span>FX Option Trading CRM</span>
+            <span>Workflow: Price -> Risk -> Order -> PnL -> Settlement</span>
+        </footer>
+    </div>
+</div>
+
+{% block page_scripts %}{% endblock %}
+<script>
+    (function renderHeaderSparkline() {
+        const line = document.getElementById("header-sparkline-line");
+        const area = document.getElementById("header-sparkline-area");
+        if (!line || !area) return;
+        const points = [11, 13, 12, 15, 14, 17, 18, 16, 19, 21, 20, 23];
+        const w = 160;
+        const h = 38;
+        const max = Math.max(...points);
+        const min = Math.min(...points);
+        const span = Math.max(max - min, 1);
+        const path = points.map((v, i) => {
+            const x = (i / (points.length - 1)) * w;
+            const y = h - ((v - min) / span) * (h - 4) - 2;
+            return `${i === 0 ? "M" : "L"}${x.toFixed(2)},${y.toFixed(2)}`;
+        }).join(" ");
+        line.setAttribute("d", path);
+        area.setAttribute("d", `${path} L ${w},${h} L 0,${h} Z`);
+    })();
+</script>
+</body>
+</html>
