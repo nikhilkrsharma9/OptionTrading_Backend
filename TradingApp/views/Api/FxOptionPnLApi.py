@@ -1,28 +1,19 @@
-from rest_framework.views import APIView
-from rest_framework.response import Response
+from django.utils import timezone
 from rest_framework import status
+from rest_framework.response import Response
+from rest_framework.views import APIView
 
-from ..Services.FxOptionPnLService import FxOptionPnLService
+from ...models import FxOptionPosition
 from ..Services.FxCurrencyService import FxCurrencyService
 from ..Services.FxOptionCloseService import FxOptionCloseService
-from ...models import FxOptionPosition
-from django.utils import timezone
 
 
 class FxOptionPnLApi(APIView):
-    """
-    Returns UNREALIZED PnL for an OPEN FX option position
-    """
+    """Returns a live directional snapshot for an open binary option position."""
 
     def get(self, request, position_id: int):
         try:
-            # --------------------------------------------------
-            # 1️⃣ Fetch OPEN position
-            # --------------------------------------------------
-            position = FxOptionPosition.objects.get(
-                id=position_id,
-                is_open=True
-            )
+            position = FxOptionPosition.objects.get(id=position_id, is_open=True)
 
             if position.expiry_datetime <= timezone.now():
                 result = FxOptionCloseService.close_position(
@@ -34,49 +25,50 @@ class FxOptionPnLApi(APIView):
                         "position_id": position.id,
                         "status": "EXPIRED",
                         "detail": "Position expired and was auto-settled.",
-                        "realized_pnl": result["realized_pnl"],
+                        "result": result["result"],
                         "close_price": result["close_price"],
+                        "credited_amount": result["credited_amount"],
+                        "realized_pnl": result["realized_pnl"],
+                        "settlement_event_channel": "fx_option_results",
                     },
                     status=status.HTTP_200_OK,
                 )
 
-            # --------------------------------------------------
-            # 2️⃣ Get live FX pair price (SERVER AUTHORITY)
-            # --------------------------------------------------
-            spot_price = FxCurrencyService.get_pair_price(
-                position.currency_pair
-            )
+            spot_price = FxCurrencyService.get_pair_price(position.currency_pair)
+            if position.option_type == "CALL":
+                currently_winning = spot_price > position.strike_price
+            else:
+                currently_winning = spot_price < position.strike_price
 
-            # --------------------------------------------------
-            # 3️⃣ Calculate unrealized PnL
-            # --------------------------------------------------
-            pnl = FxOptionPnLService.calculate_position_pnl(
-                option_type=position.option_type,
-                spot_price=spot_price,
-                strike_price=position.strike_price,
-                contract_size=position.contract_size,
-                lot_quantity=position.lot_quantity,
-                total_premium_paid=position.total_premium_paid,
+            return Response(
+                {
+                    "position_id": position.id,
+                    "currency_pair": position.currency_pair,
+                    "option_type": position.option_type,
+                    "spot_price": spot_price,
+                    "strike_price": position.strike_price,
+                    "expiry_datetime": position.expiry_datetime,
+                    "investment_amount": position.investment_amount,
+                    "payout_percent": position.payout_percent,
+                    "expiry_duration": position.expiry_duration,
+                    "countdown_seconds": max(
+                        int((position.expiry_datetime - timezone.now()).total_seconds()),
+                        0,
+                    ),
+                    "status": "OPEN",
+                    "direction": "WINNING" if currently_winning else "LOSING",
+                    "settlement_event_channel": "fx_option_results",
+                }
             )
-
-            return Response({
-                "position_id": position.id,
-                "currency_pair": position.currency_pair,
-                "option_type": position.option_type,
-                "spot_price": spot_price,
-                "strike_price": position.strike_price,
-                "expiry_datetime": position.expiry_datetime,
-                "unrealized_pnl": pnl
-            })
 
         except FxOptionPosition.DoesNotExist:
             return Response(
                 {"error": "Position not found or already closed"},
-                status=status.HTTP_404_NOT_FOUND
+                status=status.HTTP_404_NOT_FOUND,
             )
 
         except Exception as error:
             return Response(
                 {"error": str(error)},
-                status=status.HTTP_400_BAD_REQUEST
+                status=status.HTTP_400_BAD_REQUEST,
             )

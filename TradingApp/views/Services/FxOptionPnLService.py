@@ -1,44 +1,24 @@
 class FxOptionPnLService:
-    """
-    FX Option PnL Service
-
-    Rules:
-    - Buyer max loss = premium paid
-    - Profit only if option finishes ITM
-    - PnL is always REALIZED at close / expiry
-    """
+    """Directional settlement helper for fixed-time binary options."""
 
     @staticmethod
-    def calculate_position_pnl(
+    def is_win(option_type: str, close_price: float, strike_price: float) -> bool:
+        if option_type == "CALL":
+            return close_price > strike_price
+        if option_type == "PUT":
+            return close_price < strike_price
+        raise ValueError("Invalid option_type")
+
+    @classmethod
+    def calculate_realized_pnl(
+        cls,
         *,
         option_type: str,
-        spot_price: float,
+        close_price: float,
         strike_price: float,
-        contract_size: int,
-        lot_quantity: int,
-        total_premium_paid: float,
+        investment_amount: float,
+        payout_percent: float,
     ) -> float:
-        """
-        Returns REALIZED PnL for a BUY option position
-        """
-
-        # --------------------------------------------------
-        # 1️⃣ Intrinsic value
-        # --------------------------------------------------
-        if option_type == "CALL":
-            intrinsic_per_unit = max(spot_price - strike_price, 0)
-        elif option_type == "PUT":
-            intrinsic_per_unit = max(strike_price - spot_price, 0)
-        else:
-            raise Exception("Invalid option type")
-
-        intrinsic_value = (
-            intrinsic_per_unit * contract_size * lot_quantity
-        )
-
-        # --------------------------------------------------
-        # 2️⃣ Buyer PnL
-        # --------------------------------------------------
-        pnl = intrinsic_value - total_premium_paid
-
-        return round(pnl, 2)
+        if cls.is_win(option_type, close_price, strike_price):
+            return investment_amount * payout_percent
+        return -investment_amount

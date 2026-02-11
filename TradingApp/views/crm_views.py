@@ -9,16 +9,12 @@ API_PAGES = {
         "fields": [],
     },
     "option-price": {
-        "title": "Premium Calculator",
+        "title": "Payout Calculator",
         "method": "POST",
         "path": "/optionPrice",
         "fields": [
-            {"name": "spot_price", "type": "number", "step": "0.000001", "required": True},
-            {"name": "strike_price", "type": "number", "step": "0.000001", "required": True},
-            {"name": "days_to_expiry", "type": "number", "step": "1", "required": True},
-            {"name": "risk_free_rate", "type": "number", "step": "0.0001", "required": True},
-            {"name": "volatility", "type": "number", "step": "0.0001", "required": True},
-            {"name": "option_type", "type": "select", "options": ["call", "put"], "required": True},
+            {"name": "investment_amount", "type": "number", "step": "0.01", "required": True},
+            {"name": "payout_percent", "type": "number", "step": "0.01", "required": True},
         ],
     },
     "risk-engine": {
@@ -29,25 +25,24 @@ API_PAGES = {
             {"name": "user_id", "type": "number", "step": "1", "required": True},
             {"name": "currency_pair", "type": "text", "placeholder": "USDINR", "required": True},
             {"name": "option_type", "type": "select", "options": ["CALL", "PUT"], "required": True},
-            {"name": "lot_quantity", "type": "number", "step": "1", "required": True},
-            {"name": "contract_size", "type": "number", "step": "1", "required": True},
-            {"name": "expiry_datetime", "type": "text", "placeholder": "2026-03-01T10:00:00+05:30", "required": True},
+            {"name": "investment_amount", "type": "number", "step": "0.01", "required": True},
+            {"name": "expiry_duration", "type": "select", "options": ["1m", "5m", "15m", "30m", "1h"], "required": True},
         ],
     },
     "option-order": {
-        "title": "Execute Option Buy",
+        "title": "Execute Binary Option Buy",
         "method": "POST",
         "path": "/optionOrder",
         "fields": [
             {"name": "user_id", "type": "number", "step": "1", "required": True},
             {"name": "currency_pair", "type": "text", "placeholder": "USDINR", "required": True},
             {"name": "option_type", "type": "select", "options": ["CALL", "PUT"], "required": True},
-            {"name": "lot_quantity", "type": "number", "step": "1", "required": True},
-            {"name": "expiry_datetime", "type": "text", "placeholder": "2026-03-01T10:00:00+05:30", "required": True},
+            {"name": "investment_amount", "type": "number", "step": "0.01", "required": True},
+            {"name": "expiry_duration", "type": "select", "options": ["1m", "5m", "15m", "30m", "1h"], "required": True},
         ],
     },
     "option-pnl": {
-        "title": "Position PnL Monitor",
+        "title": "Position Direction Monitor",
         "method": "GET",
         "path": "/optionPnL/{position_id}",
         "fields": [
@@ -112,12 +107,14 @@ API_PAGES = {
 def crm_home(request):
     pages = []
     for api_key, config in API_PAGES.items():
-        pages.append({
-            "key": api_key,
-            "title": config["title"],
-            "method": config["method"],
-            "path": config["path"],
-        })
+        pages.append(
+            {
+                "key": api_key,
+                "title": config["title"],
+                "method": config["method"],
+                "path": config["path"],
+            }
+        )
     return render(request, "crm_home.html", {"pages": pages, "active_page": "home"})
 
 

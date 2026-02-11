@@ -223,18 +223,20 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
         reason: "Reason",
         currency_pair: "Currency Pair",
         option_type: "Option Type",
-        lot_quantity: "Lot Quantity",
-        contract_size: "Contract Size",
+        investment_amount: "Investment Amount",
+        payout_percent: "Payout Percent",
+        expiry_duration: "Expiry Duration",
         expiry_datetime: "Expiry Date & Time",
         spot_price: "Spot Price",
         strike_price: "Strike Price",
-        days_to_expiry: "Days to Expiry",
-        risk_free_rate: "Risk-Free Rate",
-        volatility: "Volatility",
         premium: "Premium",
-        estimated_premium: "Estimated Premium",
-        total_premium_paid: "Total Premium Paid",
-        unrealized_pnl: "Unrealized P/L",
+        potential_profit: "Potential Profit",
+        potential_credit: "Potential Credit",
+        equality_rule: "Equality Rule",
+        countdown_seconds: "Countdown Seconds",
+        settlement_event_channel: "Result Event Channel",
+        direction: "Direction",
+        credited_amount: "Credited Amount",
         realized_pnl: "Realized P/L",
         close_price: "Close Price",
         balance: "Account Balance",
@@ -400,13 +402,12 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
             else if (field.name === "amount") setField("amount", "1000");
             else if (field.name === "currency_pair") setField("currency_pair", "USDINR");
             else if (field.name === "option_type") setField("option_type", field.options ? field.options[0] : "CALL");
-            else if (field.name === "lot_quantity") setField("lot_quantity", "1");
-            else if (field.name === "contract_size") setField("contract_size", "10000");
+            else if (field.name === "investment_amount") setField("investment_amount", "1000");
+            else if (field.name === "payout_percent") setField("payout_percent", "0.8");
+            else if (field.name === "expiry_duration") setField("expiry_duration", "5m");
             else if (field.name === "spot_price") setField("spot_price", "86.123456");
             else if (field.name === "strike_price") setField("strike_price", "86.100000");
             else if (field.name === "days_to_expiry") setField("days_to_expiry", "7");
-            else if (field.name === "risk_free_rate") setField("risk_free_rate", "0.05");
-            else if (field.name === "volatility") setField("volatility", "0.02");
             else if (field.name === "reason") setField("reason", "MANUAL_ADJUSTMENT");
             else if (field.name === "expiry_datetime") setField("expiry_datetime", "2026-03-01T10:00:00+05:30");
         });
@@ -513,3 +514,4 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
     window.addEventListener("scroll", updateResultPanelHeight, { passive: true });
 </script>
 {% endblock %}
+

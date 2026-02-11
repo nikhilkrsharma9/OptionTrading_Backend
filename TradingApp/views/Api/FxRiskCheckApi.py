@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import timedelta
 
 from django.db.models import Sum
 from django.utils import timezone
@@ -9,73 +9,36 @@ from rest_framework.views import APIView
 from ...models import AccountBalance, FxOptionPosition
 from ..Services.FxCurrencyService import FxCurrencyService
 from ..Services.FxOptionExpiryService import FxOptionExpiryService
-from ..Services.FxOptionPricingService import FxOptionPricingService
 from ..Services.FxRiskEngineService import FxOptionRiskEngineService
+from ..Services.FxBinaryConfigService import FxBinaryConfigService
 
 
 class FxRiskEngineApi(APIView):
-    """
-    Advisory risk check for FX option BUY
-    (Server-authoritative, Olymp-style)
-    """
+    """Advisory risk check for fixed-time binary option BUY."""
 
     def post(self, request):
         try:
             user_id = int(request.data["user_id"])
             currency_pair = request.data["currency_pair"]
             option_type = request.data["option_type"].upper()
-            lot_quantity = int(request.data["lot_quantity"])
-            contract_size = int(request.data["contract_size"])
-
-            expiry_raw = request.data["expiry_datetime"]
-            expiry_datetime = datetime.fromisoformat(
-                expiry_raw.replace("Z", "+00:00")
+            investment_amount = float(request.data["investment_amount"])
+            expiry_duration = FxBinaryConfigService.normalize_duration(
+                request.data["expiry_duration"]
             )
-            if timezone.is_naive(expiry_datetime):
-                return Response(
-                    {
-                        "error": (
-                            "expiry_datetime must include timezone offset, "
-                            "for example 2026-02-11T17:30:00+05:30"
-                        )
-                    },
-                    status=status.HTTP_400_BAD_REQUEST,
-                )
-            if expiry_datetime <= timezone.now():
-                return Response(
-                    {"allowed": False, "reason": "EXPIRY_IN_PAST"},
-                    status=status.HTTP_200_OK,
-                )
 
+            if option_type not in ("CALL", "PUT"):
+                return Response({"allowed": False, "reason": "INVALID_OPTION_TYPE"}, status=200)
+
+            if investment_amount <= 0:
+                return Response({"allowed": False, "reason": "INVALID_INVESTMENT_AMOUNT"}, status=200)
+
+            config = FxBinaryConfigService.get_asset_config(currency_pair)
+            payout_percent = config.payout_percent
             spot_price = FxCurrencyService.get_pair_price(currency_pair)
             strike_price = round(spot_price, 6)
-
-            days_to_expiry = max(
-                (expiry_datetime.date() - timezone.now().date()).days,
-                1,
+            expiry_datetime = timezone.now() + timedelta(
+                minutes=FxBinaryConfigService.get_duration_minutes(expiry_duration)
             )
-            risk_free_rate = 0.05
-            volatility = 0.02
-
-            if option_type == "CALL":
-                option_premium = FxOptionPricingService.price_call_option(
-                    spot_price,
-                    strike_price,
-                    days_to_expiry,
-                    risk_free_rate,
-                    volatility,
-                )
-            else:
-                option_premium = FxOptionPricingService.price_put_option(
-                    spot_price,
-                    strike_price,
-                    days_to_expiry,
-                    risk_free_rate,
-                    volatility,
-                )
-
-            option_premium = max(0.0005, min(option_premium, 0.005))
-            required_premium = option_premium * contract_size * lot_quantity
 
             FxOptionExpiryService.close_expired_positions(user_id=user_id)
 
@@ -83,41 +46,60 @@ class FxRiskEngineApi(APIView):
             available_balance = balance.balance
             current_open_risk = (
                 FxOptionPosition.objects.filter(user_id=user_id, is_open=True).aggregate(
-                    sum=Sum("total_premium_paid")
+                    sum=Sum("investment_amount")
                 )["sum"]
                 or 0
+            )
+            open_pair_positions = FxOptionPosition.objects.filter(
+                currency_pair=currency_pair,
+                is_open=True,
+            )
+            current_call_exposure = (
+                open_pair_positions.filter(option_type="CALL").aggregate(sum=Sum("investment_amount"))["sum"] or 0
+            )
+            current_put_exposure = (
+                open_pair_positions.filter(option_type="PUT").aggregate(sum=Sum("investment_amount"))["sum"] or 0
             )
             max_allowed_loss = available_balance * 0.9
 
             if not FxOptionRiskEngineService.has_sufficient_balance(
                 available_balance,
-                required_premium,
+                investment_amount,
             ):
-                return Response(
-                    {"allowed": False, "reason": "INSUFFICIENT_BALANCE"},
-                    status=status.HTTP_200_OK,
-                )
+                return Response({"allowed": False, "reason": "INSUFFICIENT_BALANCE"}, status=200)
 
             if not FxOptionRiskEngineService.within_loss_limit(
                 current_open_risk,
-                required_premium,
+                investment_amount,
                 max_allowed_loss,
             ):
-                return Response(
-                    {"allowed": False, "reason": "MAX_LOSS_EXCEEDED"},
-                    status=status.HTTP_200_OK,
-                )
+                return Response({"allowed": False, "reason": "MAX_LOSS_EXCEEDED"}, status=200)
+            if not FxOptionRiskEngineService.within_pair_imbalance_limit(
+                current_call_exposure=current_call_exposure,
+                current_put_exposure=current_put_exposure,
+                new_option_type=option_type,
+                new_investment_amount=investment_amount,
+                max_imbalance=config.max_pair_imbalance,
+            ):
+                return Response({"allowed": False, "reason": "PAIR_IMBALANCE_EXCEEDED"}, status=200)
 
+            potential_profit = investment_amount * payout_percent
+            potential_credit = investment_amount + potential_profit
             return Response(
                 {
                     "allowed": True,
-                    "estimated_premium": required_premium,
+                    "strike_price": strike_price,
+                    "investment_amount": investment_amount,
+                    "payout_percent": payout_percent,
+                    "expiry_duration": expiry_duration,
+                    "expiry_datetime": expiry_datetime,
+                    "countdown_seconds": FxBinaryConfigService.get_duration_minutes(expiry_duration) * 60,
+                    "equality_rule": config.equality_rule,
+                    "potential_profit": potential_profit,
+                    "potential_credit": potential_credit,
                 },
                 status=status.HTTP_200_OK,
             )
 
         except Exception as error:
-            return Response(
-                {"error": str(error)},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
+            return Response({"error": str(error)}, status=status.HTTP_400_BAD_REQUEST)

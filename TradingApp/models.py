@@ -1,6 +1,19 @@
 from django.db import models
 
 # Create your models here.
+class AssetConfig(models.Model):
+    EQUALITY_RULE = (
+        ("LOSE", "LOSE"),
+        ("DRAW", "DRAW"),
+    )
+    currency_pair = models.CharField(max_length=10, unique=True)
+    payout_percent = models.FloatField(default=0.8)
+    equality_rule = models.CharField(max_length=10, choices=EQUALITY_RULE, default="LOSE")
+    max_pair_imbalance = models.FloatField(default=10000.0)
+    is_active = models.BooleanField(default=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+
 class FxOptionOrder(models.Model):
     ORDER_STATUS=(
         ("OPEN", "OPEN"),
@@ -10,12 +23,10 @@ class FxOptionOrder(models.Model):
     user_id = models.IntegerField()
     currency_pair = models.CharField(max_length=10)
     option_type = models.CharField(max_length=4)
-    spot_price = models.FloatField()
     strike_price = models.FloatField()
-    option_premium = models.FloatField()
-    contract_size = models.IntegerField()
-    lot_quantity = models.IntegerField()
-    total_premium_paid = models.FloatField()
+    investment_amount = models.FloatField()
+    payout_percent = models.FloatField()
+    expiry_duration = models.CharField(max_length=4, default="1m")
     expiry_datetime = models.DateTimeField()
     status = models.CharField(max_length=10, choices=ORDER_STATUS)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -25,11 +36,11 @@ class FxOptionPosition(models.Model):
     currency_pair = models.CharField(max_length=10)
     option_type = models.CharField(max_length=4)
     strike_price = models.FloatField()
-    option_premium = models.FloatField()
+    investment_amount = models.FloatField()
+    payout_percent = models.FloatField()
+    expiry_duration = models.CharField(max_length=4, default="1m")
     realized_pnl = models.FloatField(null=True, blank=True)
-    contract_size = models.IntegerField()
-    lot_quantity = models.IntegerField()
-    total_premium_paid = models.FloatField()
+    result = models.CharField(max_length=10, null=True, blank=True)
     expiry_datetime = models.DateTimeField()
     close_price = models.FloatField(null=True, blank=True)
     closed_at = models.DateTimeField(null=True, blank=True)
