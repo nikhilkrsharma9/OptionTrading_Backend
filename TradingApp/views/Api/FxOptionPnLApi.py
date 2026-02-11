@@ -57,7 +57,6 @@ class FxOptionPnLApi(APIView):
                 contract_size=position.contract_size,
                 lot_quantity=position.lot_quantity,
                 total_premium_paid=position.total_premium_paid,
-                expiry_datetime=position.expiry_datetime
             )
 
             return Response({

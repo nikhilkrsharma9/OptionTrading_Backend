@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FX Option Portal</title>
+    <style>
+        :root {
+            --bg: #eef4fb;
+            --panel: #ffffff;
+            --ink: #152238;
+            --muted: #5d6b80;
+            --line: #d2deee;
+            --brand: #0b3b66;
+            --brand2: #128074;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+            background: radial-gradient(circle at 90% 0, #dbeafe, transparent), linear-gradient(135deg, #eff6ff, var(--bg));
+            color: var(--ink);
+            padding: 22px;
+        }
+        .wrap { max-width: 1150px; margin: 0 auto; }
+        .hero {
+            background: linear-gradient(110deg, #0f1f34, #1e3a5f 60%, #1f6b73);
+            color: #f8fafc;
+            border-radius: 14px;
+            padding: 18px;
+            margin-bottom: 14px;
+        }
+        .hero h1 { margin: 0; font-size: 1.5rem; }
+        .hero p { margin: 6px 0 0; color: #d4dfef; }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 12px;
+        }
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 12px;
+        }
+        .card h2 { margin: 0; font-size: 1rem; }
+        .desc { margin: 6px 0 10px; color: var(--muted); font-size: 0.88rem; min-height: 34px; }
+        a {
+            text-decoration: none;
+            display: inline-block;
+            background: linear-gradient(90deg, var(--brand), var(--brand2));
+            color: #fff;
+            font-weight: 700;
+            padding: 8px 11px;
+            border-radius: 9px;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <header class="hero">
+            <h1>FX Option Trading Portal</h1>
+            <p>Choose an action below to price options, place trades, check wallet updates, or monitor positions.</p>
+        </header>
+
+        <section class="grid">
+            {% for p in pages %}
+                <article class="card">
+                    <h2>{{ p.title }}</h2>
+                    <p class="desc">Open this page to complete this action with guided fields.</p>
+                    <a href="/crm/{{ p.key }}">Open</a>
+                </article>
+            {% endfor %}
+        </section>
+    </div>
+</body>
+</html>

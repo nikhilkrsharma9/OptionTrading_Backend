@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FX Option Trading CRM</title>
+    <style>
+        :root {
+            --bg-1: #f3efe4;
+            --bg-2: #f8fafc;
+            --panel: #ffffff;
+            --ink: #18212f;
+            --muted: #5d6979;
+            --line: #d7deea;
+            --brand: #0b3b66;
+            --brand-2: #127a6f;
+            --warn: #9f1239;
+            --shadow: 0 14px 30px rgba(11, 59, 102, 0.12);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+            color: var(--ink);
+            background:
+                radial-gradient(80% 60% at 10% 0%, #dbeafe, transparent),
+                radial-gradient(80% 60% at 90% 100%, #d1fae5, transparent),
+                linear-gradient(135deg, var(--bg-1), var(--bg-2));
+            padding: 24px;
+        }
+
+        .crm-shell {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            gap: 16px;
+        }
+
+        .topbar {
+            background: linear-gradient(120deg, var(--brand), #155e75);
+            color: #f8fafc;
+            border-radius: 16px;
+            padding: 18px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow);
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .title {
+            margin: 0;
+            font-size: 1.35rem;
+            letter-spacing: 0.2px;
+        }
+
+        .subtitle {
+            margin: 2px 0 0;
+            opacity: 0.92;
+            font-size: 0.9rem;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(130px, 1fr));
+            gap: 10px;
+            min-width: 350px;
+        }
+
+        .stat {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+
+        .stat strong {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 700;
+            opacity: 0.9;
+        }
+
+        .stat span {
+            display: block;
+            font-size: 1rem;
+            margin-top: 4px;
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 14px;
+        }
+
+        .section {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .section-head {
+            margin: 0;
+            padding: 12px 14px;
+            background: linear-gradient(90deg, #ecfeff, #f0f9ff);
+            border-bottom: 1px solid var(--line);
+            font-size: 0.96rem;
+            letter-spacing: 0.3px;
+        }
+
+        .section-body {
+            padding: 12px;
+            display: grid;
+            gap: 10px;
+        }
+
+        .form-card {
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 10px;
+            background: #fcfdff;
+        }
+
+        .form-card h3 {
+            margin: 0;
+            font-size: 0.95rem;
+        }
+
+        .meta {
+            margin: 2px 0 8px;
+            color: var(--muted);
+            font-size: 0.8rem;
+            word-break: break-all;
+        }
+
+        form {
+            display: grid;
+            gap: 6px;
+        }
+
+        .row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+
+        label {
+            display: grid;
+            gap: 3px;
+            font-size: 0.82rem;
+            color: #243041;
+        }
+
+        input, select, button {
+            border: 1px solid #c6d3e6;
+            border-radius: 8px;
+            padding: 7px 9px;
+            font-size: 0.86rem;
+            width: 100%;
+        }
+
+        input:focus, select:focus {
+            outline: 2px solid #bae6fd;
+            border-color: #38bdf8;
+        }
+
+        button {
+            border: 0;
+            background: linear-gradient(90deg, var(--brand), var(--brand-2));
+            color: #fff;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 2px;
+        }
+
+        button:hover { filter: brightness(1.03); }
+
+        .err {
+            margin: 6px 0 0;
+            color: var(--warn);
+            font-size: 0.8rem;
+            min-height: 1em;
+        }
+
+        pre {
+            margin: 6px 0 0;
+            background: #0f172a;
+            color: #e2e8f0;
+            border-radius: 8px;
+            padding: 8px;
+            min-height: 92px;
+            max-height: 190px;
+            overflow: auto;
+            font-size: 0.76rem;
+        }
+
+        @media (max-width: 640px) {
+            body { padding: 14px; }
+            .stats { min-width: 100%; grid-template-columns: 1fr; }
+            .row-2 { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<div class="crm-shell">
+    <header class="topbar">
+        <div>
+            <h1 class="title">FX Option Trading CRM</h1>
+            <p class="subtitle">Dealing desk for pricing, risk approval, order execution, client wallet, and position tracking</p>
+        </div>
+        <div class="stats">
+            <div class="stat"><strong>DESK</strong><span>Live API Console</span></div>
+            <div class="stat"><strong>WORKFLOW</strong><span>Price -> Risk -> Order</span></div>
+            <div class="stat"><strong>ENDPOINTS</strong><span id="api-count">11 Active</span></div>
+        </div>
+    </header>
+
+    <main class="board" id="forms-root"></main>
+</div>
+
+<script>
+    const sections = [
+        {
+            title: "Market Intelligence",
+            items: [
+                {
+                    title: "FX Spot Feed",
+                    method: "GET",
+                    path: "/currencyPrice",
+                    fields: []
+                },
+                {
+                    title: "Premium Calculator",
+                    method: "POST",
+                    path: "/optionPrice",
+                    fields: [
+                        { name: "spot_price", type: "number", step: "0.000001", required: true },
+                        { name: "strike_price", type: "number", step: "0.000001", required: true },
+                        { name: "days_to_expiry", type: "number", step: "1", required: true },
+                        { name: "risk_free_rate", type: "number", step: "0.0001", required: true },
+                        { name: "volatility", type: "number", step: "0.0001", required: true },
+                        { name: "option_type", type: "select", options: ["call", "put"], required: true }
+                    ]
+                }
+            ]
+        },
+        {
+            title: "Trade Desk",
+            items: [
+                {
+                    title: "Risk Approval",
+                    method: "POST",
+                    path: "/riskEngine",
+                    fields: [
+                        { name: "user_id", type: "number", step: "1", required: true },
+                        { name: "currency_pair", type: "text", placeholder: "USDINR", required: true },
+                        { name: "option_type", type: "select", options: ["CALL", "PUT"], required: true },
+                        { name: "lot_quantity", type: "number", step: "1", required: true },
+                        { name: "contract_size", type: "number", step: "1", required: true },
+                        { name: "expiry_datetime", type: "text", placeholder: "2026-03-01T10:00:00+05:30", required: true }
+                    ]
+                },
+                {
+                    title: "Execute Option Buy",
+                    method: "POST",
+                    path: "/optionOrder",
+                    fields: [
+                        { name: "user_id", type: "number", step: "1", required: true },
+                        { name: "currency_pair", type: "text", placeholder: "USDINR", required: true },
+                        { name: "option_type", type: "select", options: ["CALL", "PUT"], required: true },
+                        { name: "lot_quantity", type: "number", step: "1", required: true },
+                        { name: "expiry_datetime", type: "text", placeholder: "2026-03-01T10:00:00+05:30", required: true }
+                    ]
+                },
+                {
+                    title: "Force Close Position",
+                    method: "POST",
+                    path: "/optionClose",
+                    fields: [
+                        { name: "position_id", type: "number", step: "1", required: true }
+                    ]
+                }
+            ]
+        },
+        {
+            title: "Client Wallet",
+            items: [
+                {
+                    title: "Deposit Funds",
+                    method: "POST",
+                    path: "/accountDeposit",
+                    fields: [
+                        { name: "user_id", type: "number", step: "1", required: true },
+                        { name: "amount", type: "number", step: "0.01", required: true }
+                    ]
+                },
+                {
+                    title: "Credit Adjustment",
+                    method: "POST",
+                    path: "/accountCredit",
+                    fields: [
+                        { name: "user_id", type: "number", step: "1", required: true },
+                        { name: "amount", type: "number", step: "0.01", required: true },
+                        { name: "reason", type: "text", placeholder: "ADMIN_CREDIT", required: false }
+                    ]
+                },
+                {
+                    title: "Withdraw Funds",
+                    method: "POST",
+                    path: "/accountWithdraw",
+                    fields: [
+                        { name: "user_id", type: "number", step: "1", required: true },
+                        { name: "amount", type: "number", step: "0.01", required: true }
+                    ]
+                },
+                {
+                    title: "Wallet Snapshot",
+                    method: "GET",
+                    path: "/accountBalance/{user_id}",
+                    fields: [
+                        { name: "user_id", type: "number", step: "1", required: true }
+                    ]
+                },
+                {
+                    title: "Ledger Statement",
+                    method: "GET",
+                    path: "/accountLedger/{user_id}",
+                    fields: [
+                        { name: "user_id", type: "number", step: "1", required: true }
+                    ]
+                }
+            ]
+        },
+        {
+            title: "Position Desk",
+            items: [
+                {
+                    title: "Position PnL Monitor",
+                    method: "GET",
+                    path: "/optionPnL/{position_id}",
+                    fields: [
+                        { name: "position_id", type: "number", step: "1", required: true }
+                    ]
+                }
+            ]
+        }
+    ];
+
+    const root = document.getElementById("forms-root");
+    const apiCount = sections.reduce((sum, section) => sum + section.items.length, 0);
+    document.getElementById("api-count").textContent = `${apiCount} Active`;
+
+    function getCookie(name) {
+        const cookieValue = document.cookie
+            .split(";")
+            .map(item => item.trim())
+            .find(item => item.startsWith(name + "="));
+        return cookieValue ? decodeURIComponent(cookieValue.split("=")[1]) : "";
+    }
+
+    function buildUrl(path, values) {
+        let url = path;
+        Object.keys(values).forEach((key) => {
+            url = url.replace(`{${key}}`, encodeURIComponent(values[key]));
+        });
+        return url;
+    }
+
+    function collectValues(form, fields) {
+        const values = {};
+        fields.forEach((field) => {
+            const el = form.querySelector(`[name="${field.name}"]`);
+            const value = el.value.trim();
+            if (value !== "") values[field.name] = value;
+        });
+        return values;
+    }
+
+    function fieldHtml(field) {
+        if (field.type === "select") {
+            const options = field.options.map((o) => `<option value="${o}">${o}</option>`).join("");
+            return `<label>${field.name}<select name="${field.name}" ${field.required ? "required" : ""}>${options}</select></label>`;
+        }
+        return `<label>${field.name}<input name="${field.name}" type="${field.type}" ${field.step ? `step="${field.step}"` : ""} ${field.placeholder ? `placeholder="${field.placeholder}"` : ""} ${field.required ? "required" : ""} /></label>`;
+    }
+
+    let globalIndex = 0;
+
+    sections.forEach((section) => {
+        const shell = document.createElement("section");
+        shell.className = "section";
+
+        const inner = document.createElement("div");
+        inner.className = "section-body";
+
+        section.items.forEach((ep) => {
+            const idx = globalIndex++;
+            const card = document.createElement("article");
+            card.className = "form-card";
+
+            const twoCol = ep.fields.length >= 2 ? "row-2" : "";
+            const fieldsMarkup = ep.fields.length
+                ? `<div class="${twoCol}">${ep.fields.map(fieldHtml).join("")}</div>`
+                : "";
+
+            card.innerHTML = `
+                <h3>${ep.title}</h3>
+                <p class="meta"><strong>${ep.method}</strong> ${ep.path}</p>
+                <form id="form-${idx}">
+                    ${fieldsMarkup}
+                    <button type="submit">Run</button>
+                </form>
+                <p class="err" id="err-${idx}"></p>
+                <pre id="res-${idx}">No response yet.</pre>
+            `;
+
+            inner.appendChild(card);
+
+            const form = card.querySelector(`#form-${idx}`);
+            const err = card.querySelector(`#err-${idx}`);
+            const res = card.querySelector(`#res-${idx}`);
+
+            form.addEventListener("submit", async (e) => {
+                e.preventDefault();
+                err.textContent = "";
+                res.textContent = "Loading...";
+
+                const values = collectValues(form, ep.fields);
+                const url = buildUrl(ep.path, values);
+                const payload = { ...values };
+
+                Object.keys(payload).forEach((k) => {
+                    if (ep.path.includes(`{${k}}`)) delete payload[k];
+                });
+
+                try {
+                    const options = {
+                        method: ep.method,
+                        headers: {
+                            "Content-Type": "application/json",
+                            "X-CSRFToken": getCookie("csrftoken")
+                        }
+                    };
+
+                    if (ep.method === "POST") options.body = JSON.stringify(payload);
+
+                    const response = await fetch(url, options);
+                    const text = await response.text();
+                    let body;
+
+                    try {
+                        body = JSON.parse(text);
+                    } catch {
+                        body = text;
+                    }
+
+                    res.textContent = JSON.stringify({
+                        endpoint: ep.path,
+                        status: response.status,
+                        body
+                    }, null, 2);
+                } catch (error) {
+                    err.textContent = error.message;
+                    res.textContent = "Request failed.";
+                }
+            });
+        });
+
+        shell.innerHTML = `<h2 class="section-head">${section.title}</h2>`;
+        shell.appendChild(inner);
+        root.appendChild(shell);
+    });
+</script>
+</body>
+</html>
