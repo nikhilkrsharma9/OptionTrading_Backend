@@ -27,18 +27,20 @@ class FxOptionExpiryService:
         expired_positions = queryset.values_list("id", flat=True)
 
         results = {
-            "closed": 0,
+            "expired": 0,
             "errors": 0,
+            "details": [],
         }
 
         for position_id in expired_positions:
             try:
                 with transaction.atomic():
-                    FxOptionCloseService.close_position(
+                    closed_details = FxOptionCloseService.close_position(
                         position_id=position_id,
                         order_status="EXPIRED",
                     )
-                results["closed"] += 1
+                results["expired"] += 1
+                results["details"].append(closed_details)
             except Exception:
                 results["errors"] += 1
 
