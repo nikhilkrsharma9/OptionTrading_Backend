@@ -22,12 +22,23 @@ class FxBinaryConfigService:
         return cls.DURATION_MINUTES[cls.normalize_duration(duration)]
 
     @classmethod
-    def resolve_expiry(cls, expiry_duration: str | None, expiry_seconds: int | None) -> tuple[str, int]:
+    def resolve_expiry(cls, expiry_duration: str | None, expiry_seconds: int | None = None) -> tuple[str, int]:
+        raw_duration = (expiry_duration or "").strip().lower()
+        if raw_duration.endswith("s") and raw_duration[:-1].isdigit():
+            seconds = int(raw_duration[:-1])
+            if seconds < 10:
+                raise ValueError("expiry_duration seconds must be at least 10s")
+            return f"{seconds}s", seconds
+        if raw_duration.isdigit():
+            seconds = int(raw_duration)
+            if seconds < 10:
+                raise ValueError("expiry_duration seconds must be at least 10")
+            return f"{seconds}s", seconds
         if expiry_seconds is not None:
             seconds = int(expiry_seconds)
-            if seconds < 10 or seconds > 24 * 60 * 60:
-                raise ValueError("expiry_seconds must be between 10 and 86400")
-            return "custom", seconds
+            if seconds < 10:
+                raise ValueError("expiry_seconds must be at least 10")
+            return f"{seconds}s", seconds
         duration = cls.normalize_duration(expiry_duration or "1m")
         return duration, cls.get_duration_minutes(duration) * 60
 

@@ -6,10 +6,11 @@ class AccountLedgerApi(APIView):
     def get(self, request, user_id: int):
         entries = AccountLedger.objects.filter(
             user_id=user_id
-        ).order_by("-created_at")
+        ).order_by("-created_at", "-id")
 
         return Response([
             {
+                "entry_id": e.id,
                 "amount": e.amount,
                 "type": e.entry_type,
                 "reason": e.reason,

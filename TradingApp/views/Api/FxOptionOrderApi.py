@@ -25,7 +25,6 @@ class FxOptionOrderApi(APIView):
             requested_equality_rule = request.data.get("equality_rule")
             expiry_duration, expiry_seconds = FxBinaryConfigService.resolve_expiry(
                 request.data.get("expiry_duration"),
-                request.data.get("expiry_seconds"),
             )
             if option_type not in ("CALL", "PUT"):
                 return Response({"error": "Invalid option_type"}, status=400)

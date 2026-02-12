@@ -28,8 +28,7 @@ API_PAGES = {
             {"name": "investment_amount", "type": "number", "step": "0.01", "required": True},
             {"name": "payout_percent", "type": "number", "step": "0.01", "required": False},
             {"name": "equality_rule", "type": "select", "options": ["LOSE", "DRAW"], "required": False},
-            {"name": "expiry_duration", "type": "select", "options": ["1m", "5m", "15m", "30m", "1h"], "required": False},
-            {"name": "expiry_seconds", "type": "number", "step": "1", "required": False},
+            {"name": "expiry_duration", "type": "text", "placeholder": "1m or 300s", "required": False},
         ],
     },
     "option-order": {
@@ -43,8 +42,7 @@ API_PAGES = {
             {"name": "investment_amount", "type": "number", "step": "0.01", "required": True},
             {"name": "payout_percent", "type": "number", "step": "0.01", "required": False},
             {"name": "equality_rule", "type": "select", "options": ["LOSE", "DRAW"], "required": False},
-            {"name": "expiry_duration", "type": "select", "options": ["1m", "5m", "15m", "30m", "1h"], "required": False},
-            {"name": "expiry_seconds", "type": "number", "step": "1", "required": False},
+            {"name": "expiry_duration", "type": "text", "placeholder": "1m or 300s", "required": False},
         ],
     },
     "option-pnl": {

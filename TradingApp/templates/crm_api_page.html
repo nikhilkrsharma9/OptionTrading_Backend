@@ -98,19 +98,37 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
 
 .ledger-list {
     display: grid;
-    gap: 8px;
+    gap: 12px;
     padding: 0;
     overflow-x: auto;
 }
 
 .ledger-row {
-    border: 1px solid var(--crm-line);
-    border-radius: 8px;
-    background: #f8fbff;
-    padding: 8px;
+    border: 1px solid #b9c9df;
+    border-radius: 10px;
+    background: #f3f8ff;
+    padding: 10px;
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-    gap: 6px;
+    gap: 8px;
+    box-shadow: inset 0 0 0 1px #e3edf9;
+}
+
+.ledger-head {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2px;
+}
+
+.ledger-badge {
+    background: #1d4ed8;
+    color: #fff;
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 0.72rem;
+    font-weight: 700;
 }
 
 .result-panel .body {
@@ -181,6 +199,43 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
     font-weight: 700;
     text-anchor: middle;
     dominant-baseline: central;
+}
+
+.dial-wrap {
+    display: grid;
+    gap: 6px;
+    justify-items: center;
+    padding: 6px 0 2px;
+}
+
+.dial-value {
+    font-size: 0.82rem;
+    color: #0f172a;
+    font-weight: 700;
+}
+
+.dial-manual-wrap {
+    display: grid;
+    grid-template-columns: 56px 12px 56px 12px 56px;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+}
+
+.dial-manual {
+    width: 56px;
+    text-align: center;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    padding: 6px 4px;
+    font-size: 0.88rem;
+}
+
+.dial-sep {
+    text-align: center;
+    font-weight: 700;
+    color: #334155;
+    font-size: 0.9rem;
 }
 
 @media (max-width: 1180px) {
@@ -268,7 +323,6 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
         investment_amount: "Investment Amount",
         payout_percent: "Payout Percent",
         expiry_duration: "Expiry Duration",
-        expiry_seconds: "Expiry Seconds",
         expiry_datetime: "Expiry Date & Time",
         spot_price: "Spot Price",
         strike_price: "Strike Price",
@@ -375,9 +429,19 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
         emptyEl.style.display = "none";
         const list = document.createElement("div");
         list.className = "ledger-list";
-        rows.forEach((row) => {
+        rows.forEach((row, idx) => {
             const group = document.createElement("div");
             group.className = "ledger-row";
+            const head = document.createElement("div");
+            head.className = "ledger-head";
+            const badge = document.createElement("span");
+            badge.className = "ledger-badge";
+            badge.textContent = `#${idx + 1} (Latest -> Oldest)`;
+            const idText = document.createElement("span");
+            idText.textContent = row && row.entry_id ? `Entry ID: ${row.entry_id}` : "";
+            head.appendChild(badge);
+            head.appendChild(idText);
+            group.appendChild(head);
             const keys = ["amount", "type", "reason", "time", "balance_after"];
             keys.forEach((key) => {
                 const value = row && row[key] !== undefined && row[key] !== null ? row[key] : "-";
@@ -409,6 +473,23 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
 
     function renderForm() {
         const fieldsHtml = endpoint.fields.map((field) => {
+            if (field.name === "expiry_duration") {
+                return `
+                    <label>Expiry Duration
+                        <div class="dial-wrap">
+                            <div class="dial-value" data-dial-value="expiry_duration">300s (05:00)</div>
+                            <div class="dial-manual-wrap">
+                                <input class="dial-manual" data-dial-hour="expiry_duration" type="number" min="0" step="1" value="00" />
+                                <span class="dial-sep">:</span>
+                                <input class="dial-manual" data-dial-min="expiry_duration" type="number" min="0" max="59" step="1" value="05" />
+                                <span class="dial-sep">:</span>
+                                <input class="dial-manual" data-dial-sec="expiry_duration" type="number" min="0" max="59" step="1" value="00" />
+                            </div>
+                            <input name="expiry_duration" type="hidden" value="300s" />
+                        </div>
+                    </label>
+                `;
+            }
             if (field.type === "select") {
                 const opts = field.options.map((o) => `<option value="${o}">${o}</option>`).join("");
                 return `<label>${getDisplayLabel(field.name)}<select name="${field.name}" ${field.required ? "required" : ""}>${opts}</select></label>`;
@@ -421,6 +502,66 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
         if (endpoint.fields.some((f) => f.name === "option_type")) {
             optionButtons.style.display = "grid";
         }
+        setupExpiryDial();
+    }
+
+    function formatSecsDetailed(sec) {
+        const s = Math.max(0, Number(sec) || 0);
+        const mm = String(Math.floor(s / 60)).padStart(2, "0");
+        const ss = String(s % 60).padStart(2, "0");
+        return `${s}s (${mm}:${ss})`;
+    }
+
+    function setupExpiryDial() {
+        const valueEl = form.querySelector('[data-dial-value="expiry_duration"]');
+        const manualHourEl = form.querySelector('[data-dial-hour="expiry_duration"]');
+        const manualMinEl = form.querySelector('[data-dial-min="expiry_duration"]');
+        const manualSecEl = form.querySelector('[data-dial-sec="expiry_duration"]');
+        const input = form.querySelector('input[name="expiry_duration"]');
+        if (!valueEl || !manualHourEl || !manualMinEl || !manualSecEl || !input) return;
+
+        const min = 10;
+        const toParts = (sec) => {
+            const s = Math.max(0, parseInt(sec, 10) || 0);
+            const hh = Math.floor(s / 3600);
+            const mm = Math.floor((s % 3600) / 60);
+            const ss = s % 60;
+            return { hh, mm, ss };
+        };
+        const fromSelects = () => {
+            const h = parseInt(manualHourEl.value, 10);
+            const m = parseInt(manualMinEl.value, 10);
+            const s = parseInt(manualSecEl.value, 10);
+            if ([h, m, s].some((n) => Number.isNaN(n))) return null;
+            if (h < 0 || m < 0 || m > 59 || s < 0 || s > 59) return null;
+            return (h * 3600) + (m * 60) + s;
+        };
+        const paint = (v) => {
+            const clamped = Math.max(min, parseInt(v, 10) || min);
+            const { hh, mm, ss } = toParts(clamped);
+            valueEl.textContent = formatSecsDetailed(clamped);
+            manualHourEl.value = String(hh % 24).padStart(2, "0");
+            manualMinEl.value = String(mm).padStart(2, "0");
+            manualSecEl.value = String(ss).padStart(2, "0");
+            input.value = `${clamped}s`;
+            return { hh, mm, ss };
+        };
+
+        paint(parseInt(String(input.value || "300s").replace("s", ""), 10));
+        const onManualChange = () => {
+            const parsed = fromSelects();
+            if (parsed === null) {
+                paint(parseInt(String(input.value || "300s").replace("s", ""), 10));
+                return;
+            }
+            paint(parsed);
+        };
+        manualHourEl.addEventListener("change", onManualChange);
+        manualMinEl.addEventListener("change", onManualChange);
+        manualSecEl.addEventListener("change", onManualChange);
+        manualHourEl.addEventListener("input", onManualChange);
+        manualMinEl.addEventListener("input", onManualChange);
+        manualSecEl.addEventListener("input", onManualChange);
     }
 
     function updateResultPanelHeight() {
@@ -434,6 +575,17 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
 
     function getValues() {
         const values = {};
+        const manualHourEl = form.querySelector('[data-dial-hour="expiry_duration"]');
+        const manualMinEl = form.querySelector('[data-dial-min="expiry_duration"]');
+        const manualSecEl = form.querySelector('[data-dial-sec="expiry_duration"]');
+        const expiryEl = form.querySelector('input[name="expiry_duration"]');
+        if (manualHourEl && manualMinEl && manualSecEl && expiryEl) {
+            const h = parseInt(manualHourEl.value, 10);
+            const m = parseInt(manualMinEl.value, 10);
+            const s = parseInt(manualSecEl.value, 10);
+            const total = (Number.isNaN(h) ? 0 : h) * 3600 + (Number.isNaN(m) ? 0 : m) * 60 + (Number.isNaN(s) ? 0 : s);
+            expiryEl.value = `${Math.max(10, total)}s`;
+        }
         endpoint.fields.forEach((field) => {
             const el = form.querySelector(`[name="${field.name}"]`);
             const val = el ? el.value.trim() : "";
@@ -457,8 +609,7 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
             else if (field.name === "investment_amount") setField("investment_amount", "1000");
             else if (field.name === "payout_percent") setField("payout_percent", "0.8");
             else if (field.name === "equality_rule") setField("equality_rule", "LOSE");
-            else if (field.name === "expiry_duration") setField("expiry_duration", "5m");
-            else if (field.name === "expiry_seconds") setField("expiry_seconds", "300");
+            else if (field.name === "expiry_duration") setField("expiry_duration", "300s");
             else if (field.name === "spot_price") setField("spot_price", "86.123456");
             else if (field.name === "strike_price") setField("strike_price", "86.100000");
             else if (field.name === "days_to_expiry") setField("days_to_expiry", "7");
