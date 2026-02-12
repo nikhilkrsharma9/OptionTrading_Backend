@@ -13,31 +13,16 @@ class FxCurrencyService:
     @staticmethod
     def get_all_rates() -> dict | None:
         """
-        Returns all FX rates from Redis
-        Base currency = USD
+        Returns FX market data from Redis.
+        Prefers websocket pair-price map.
         """
-        legacy = FxCurrencyCache.get_all()
         pair_map = FxCurrencyCache.get_all_pair_prices()
         if pair_map:
-            rates = {"USD": 1.0}
-            # Convert websocket pair cache into USD-based rates.
-            # Example: USDINR -> INR rate, EURUSD -> EUR via inverse
-            for pair, price in pair_map.items():
-                if len(pair) != 6 or price <= 0:
-                    continue
-                base = pair[:3]
-                quote = pair[3:]
-                if base == "USD":
-                    rates[quote] = price
-                elif quote == "USD":
-                    rates[base] = 1 / price
-            if len(rates) > 1:
-                return {
-                    "base": "USD",
-                    "source": "tiingo_fx_websocket",
-                    "rates": rates,
-                }
-        return legacy
+            return {
+                "source": "tiingo_fx_websocket",
+                "pair_prices": pair_map,
+            }
+        return FxCurrencyCache.get_all()
 
     @staticmethod
     def get_rate(symbol: str) -> float | None:
@@ -69,13 +54,17 @@ class FxCurrencyService:
     @staticmethod
     def get_spot_price_map() -> dict:
         """
-        Returns raw USD-based rates
-        (used only where single-currency rates are required)
+        Returns raw spot map.
+        Prefers pair-price map from websocket cache.
         """
         data = FxCurrencyService.get_all_rates()
         if not data:
             raise Exception("FX rates not available")
 
+        if "pair_prices" in data and isinstance(data["pair_prices"], dict):
+            return data["pair_prices"]
+        if "pairs" in data and isinstance(data["pairs"], dict):
+            return data["pairs"]
         if "rates" in data and isinstance(data["rates"], dict):
             return data["rates"]
 

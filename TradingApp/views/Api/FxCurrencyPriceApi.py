@@ -22,8 +22,7 @@ class FxCurrencyPriceApi(APIView):
         return Response(
             {
                 "source": data.get("source", "cache"),
-                "base": data.get("base", "USD"),
-                "rates": data.get("rates", data),
+                "pair_prices": data.get("pair_prices") or data.get("pairs") or data.get("rates") or data,
             },
             status=status.HTTP_200_OK,
         )
