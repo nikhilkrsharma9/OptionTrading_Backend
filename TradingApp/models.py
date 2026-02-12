@@ -44,7 +44,7 @@ class FxOptionPosition(models.Model):
     expiry_duration = models.CharField(max_length=16, default="1m")
     expiry_seconds = models.IntegerField(default=60)
     realized_pnl = models.FloatField(null=True, blank=True)
-    result = models.CharField(max_length=10, null=True, blank=True)
+    result = models.CharField(max_length=32, null=True, blank=True)
     expiry_datetime = models.DateTimeField()
     close_price = models.FloatField(null=True, blank=True)
     closed_at = models.DateTimeField(null=True, blank=True)

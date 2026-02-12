@@ -32,6 +32,14 @@ class FxOptionCloseService:
         if not position.is_open:
             raise Exception("Position already settled")
 
+        now = timezone.now()
+        # Manual close is allowed only before expiry.
+        if order_status != "EXPIRED" and now >= position.expiry_datetime:
+            raise Exception("Position is expired; cannot be manually closed")
+        # Expiry settlement is allowed only at/after expiry.
+        if order_status == "EXPIRED" and now < position.expiry_datetime:
+            raise Exception("Position is not expired yet")
+
         matching_order = (
             FxOptionOrder.objects.select_for_update()
             .filter(
@@ -54,23 +62,28 @@ class FxOptionCloseService:
             raise Exception("Order already settled or missing")
 
         close_price = FxCurrencyService.get_pair_price(position.currency_pair)
-        is_equal = close_price == position.strike_price
-        win = FxOptionCloseService._is_win(position.option_type, close_price, position.strike_price)
-
         investment_amount = position.investment_amount
-        payout_profit = investment_amount * position.payout_percent
-        if win:
-            credit_amount = investment_amount + payout_profit
-            realized_pnl = payout_profit
-            result = "WIN"
-        elif is_equal and position.equality_rule == "DRAW":
-            credit_amount = investment_amount
-            realized_pnl = 0.0
-            result = "DRAW"
-        else:
+        # If still open at expiry, always settle as full loss.
+        if order_status == "EXPIRED":
             credit_amount = 0.0
             realized_pnl = -investment_amount
-            result = "LOSE"
+            result = "EXPIRED (FULL LOSS)"
+        else:
+            is_equal = close_price == position.strike_price
+            win = FxOptionCloseService._is_win(position.option_type, close_price, position.strike_price)
+            payout_profit = investment_amount * position.payout_percent
+            if win:
+                credit_amount = investment_amount + payout_profit
+                realized_pnl = payout_profit
+                result = "WIN"
+            elif is_equal and position.equality_rule == "DRAW":
+                credit_amount = investment_amount
+                realized_pnl = 0.0
+                result = "DRAW"
+            else:
+                credit_amount = 0.0
+                realized_pnl = -investment_amount
+                result = "LOSE"
 
         position.is_open = False
         position.closed_at = timezone.now()
