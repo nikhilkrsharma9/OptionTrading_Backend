@@ -19,4 +19,11 @@ class FxCurrencyPriceApi(APIView):
                 status=status.HTTP_503_SERVICE_UNAVAILABLE
             )
 
-        return Response(data, status=status.HTTP_200_OK)
+        return Response(
+            {
+                "source": data.get("source", "cache"),
+                "base": data.get("base", "USD"),
+                "rates": data.get("rates", data),
+            },
+            status=status.HTTP_200_OK,
+        )

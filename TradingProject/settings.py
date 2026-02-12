@@ -141,7 +141,9 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 ####### directing currency api credentials from .env
 #===================================================
 API_KEY = env('API_KEY')
-API_BASE_URL = env('API_BASE_URL')
+API_BASE_URL = env('API_BASE_URL', default='wss://api.tiingo.com/fx')
+FX_THRESHOLD_LEVEL = env.int('FX_THRESHOLD_LEVEL', default=5)
+FX_WS_RECONNECT_SECONDS = env.int('FX_WS_RECONNECT_SECONDS', default=3)
 
 
 
