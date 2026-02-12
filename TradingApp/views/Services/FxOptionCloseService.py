@@ -6,7 +6,6 @@ import json
 from ...models import FxOptionOrder, FxOptionPosition
 from .FxAccountLedgerService import AccountLedgerService
 from .FxCurrencyService import FxCurrencyService
-from .FxBinaryConfigService import FxBinaryConfigService
 
 
 class FxOptionCloseService:
@@ -42,7 +41,9 @@ class FxOptionCloseService:
                 strike_price=position.strike_price,
                 investment_amount=position.investment_amount,
                 payout_percent=position.payout_percent,
+                equality_rule=position.equality_rule,
                 expiry_duration=position.expiry_duration,
+                expiry_seconds=position.expiry_seconds,
                 expiry_datetime=position.expiry_datetime,
                 status="OPEN",
             )
@@ -53,7 +54,6 @@ class FxOptionCloseService:
             raise Exception("Order already settled or missing")
 
         close_price = FxCurrencyService.get_pair_price(position.currency_pair)
-        config = FxBinaryConfigService.get_asset_config(position.currency_pair)
         is_equal = close_price == position.strike_price
         win = FxOptionCloseService._is_win(position.option_type, close_price, position.strike_price)
 
@@ -63,7 +63,7 @@ class FxOptionCloseService:
             credit_amount = investment_amount + payout_profit
             realized_pnl = payout_profit
             result = "WIN"
-        elif is_equal and config.equality_rule == "DRAW":
+        elif is_equal and position.equality_rule == "DRAW":
             credit_amount = investment_amount
             realized_pnl = 0.0
             result = "DRAW"
@@ -119,7 +119,7 @@ class FxOptionCloseService:
             "close_price": close_price,
             "investment_amount": investment_amount,
             "payout_percent": position.payout_percent,
-            "equality_rule": config.equality_rule,
+            "equality_rule": position.equality_rule,
             "credited_amount": credit_amount,
             "realized_pnl": realized_pnl,
         }

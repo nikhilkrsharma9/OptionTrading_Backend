@@ -50,7 +50,9 @@ class FxOptionPnLApi(APIView):
                     "expiry_datetime": position.expiry_datetime,
                     "investment_amount": position.investment_amount,
                     "payout_percent": position.payout_percent,
+                    "equality_rule": position.equality_rule,
                     "expiry_duration": position.expiry_duration,
+                    "expiry_seconds": position.expiry_seconds,
                     "countdown_seconds": max(
                         int((position.expiry_datetime - timezone.now()).total_seconds()),
                         0,

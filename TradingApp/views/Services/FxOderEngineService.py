@@ -25,7 +25,9 @@ class FxOptionOrderEngineService:
         strike_price: float,
         investment_amount: float,
         payout_percent: float,
+        equality_rule: str,
         expiry_duration: str,
+        expiry_seconds: int,
         expiry_datetime,
     ):
         if investment_amount <= 0:
@@ -40,7 +42,9 @@ class FxOptionOrderEngineService:
             strike_price=strike_price,
             investment_amount=investment_amount,
             payout_percent=payout_percent,
+            equality_rule=equality_rule,
             expiry_duration=expiry_duration,
+            expiry_seconds=expiry_seconds,
             expiry_datetime=expiry_datetime,
             status="OPEN",
             created_at=timezone.now(),
@@ -53,7 +57,9 @@ class FxOptionOrderEngineService:
             strike_price=strike_price,
             investment_amount=investment_amount,
             payout_percent=payout_percent,
+            equality_rule=equality_rule,
             expiry_duration=expiry_duration,
+            expiry_seconds=expiry_seconds,
             expiry_datetime=expiry_datetime,
             is_open=True,
         )

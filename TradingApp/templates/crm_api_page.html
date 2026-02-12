@@ -148,6 +148,41 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
 .good { background: #16a34a; }
 .bad { background: #dc2626; }
 
+.watch {
+    display: grid;
+    place-items: center;
+    padding: 10px 8px 2px;
+}
+
+.watch-svg {
+    width: 120px;
+    height: 120px;
+}
+
+.watch-bg {
+    fill: none;
+    stroke: #dbe5f0;
+    stroke-width: 10;
+}
+
+.watch-progress {
+    fill: none;
+    stroke: #0ea5e9;
+    stroke-width: 10;
+    stroke-linecap: round;
+    transform: rotate(-90deg);
+    transform-origin: 50% 50%;
+    transition: stroke-dashoffset 0.9s linear;
+}
+
+.watch-center {
+    font-size: 0.86rem;
+    fill: #0f172a;
+    font-weight: 700;
+    text-anchor: middle;
+    dominant-baseline: central;
+}
+
 @media (max-width: 1180px) {
     .layout { grid-template-columns: 1fr; }
     .btn-row { grid-template-columns: 1fr; }
@@ -198,6 +233,13 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
             <div class="group">
                 <h3>Summary</h3>
                 <div id="status-badge-wrap"><span class="result-badge" style="background:#64748b;">Waiting</span></div>
+                <div class="watch" id="watch-wrap" style="display:none;">
+                    <svg class="watch-svg" viewBox="0 0 120 120" aria-label="Expiry Countdown">
+                        <circle class="watch-bg" cx="60" cy="60" r="46"></circle>
+                        <circle class="watch-progress" id="watch-progress" cx="60" cy="60" r="46"></circle>
+                        <text class="watch-center" id="watch-label" x="60" y="60">--:--</text>
+                    </svg>
+                </div>
                 <div class="cards" id="summary-cards"></div>
                 <div class="empty" id="summary-empty">No result yet.</div>
             </div>
@@ -226,6 +268,7 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
         investment_amount: "Investment Amount",
         payout_percent: "Payout Percent",
         expiry_duration: "Expiry Duration",
+        expiry_seconds: "Expiry Seconds",
         expiry_datetime: "Expiry Date & Time",
         spot_price: "Spot Price",
         strike_price: "Strike Price",
@@ -254,6 +297,9 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
     const summaryEmpty = document.getElementById("summary-empty");
     const dataCards = document.getElementById("data-cards");
     const dataEmpty = document.getElementById("data-empty");
+    const watchWrap = document.getElementById("watch-wrap");
+    const watchProgress = document.getElementById("watch-progress");
+    const watchLabel = document.getElementById("watch-label");
 
     const submitBtn = document.getElementById("submit-btn");
     const demoBtn = document.getElementById("demo-btn");
@@ -261,6 +307,12 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
     const optionButtons = document.getElementById("option-buttons");
     const callBtn = document.getElementById("call-btn");
     const putBtn = document.getElementById("put-btn");
+    const watchRadius = 46;
+    const watchCirc = 2 * Math.PI * watchRadius;
+    let watchTimer = null;
+
+    watchProgress.style.strokeDasharray = `${watchCirc}`;
+    watchProgress.style.strokeDashoffset = `${watchCirc}`;
 
     function getCookie(name) {
         const cookieValue = document.cookie
@@ -404,7 +456,9 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
             else if (field.name === "option_type") setField("option_type", field.options ? field.options[0] : "CALL");
             else if (field.name === "investment_amount") setField("investment_amount", "1000");
             else if (field.name === "payout_percent") setField("payout_percent", "0.8");
+            else if (field.name === "equality_rule") setField("equality_rule", "LOSE");
             else if (field.name === "expiry_duration") setField("expiry_duration", "5m");
+            else if (field.name === "expiry_seconds") setField("expiry_seconds", "300");
             else if (field.name === "spot_price") setField("spot_price", "86.123456");
             else if (field.name === "strike_price") setField("strike_price", "86.100000");
             else if (field.name === "days_to_expiry") setField("days_to_expiry", "7");
@@ -421,6 +475,45 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
 
     function showBadge(success, label) {
         statusBadgeWrap.innerHTML = `<span class="result-badge ${success ? "good" : "bad"}">${label}</span>`;
+    }
+
+    function formatSeconds(sec) {
+        const s = Math.max(0, Number(sec) || 0);
+        const mm = String(Math.floor(s / 60)).padStart(2, "0");
+        const ss = String(s % 60).padStart(2, "0");
+        return `${mm}:${ss}`;
+    }
+
+    function stopWatch() {
+        if (watchTimer) {
+            clearInterval(watchTimer);
+            watchTimer = null;
+        }
+    }
+
+    function startWatch(totalSeconds) {
+        stopWatch();
+        const total = Math.max(1, parseInt(totalSeconds, 10) || 0);
+        if (total <= 0) {
+            watchWrap.style.display = "none";
+            return;
+        }
+        watchWrap.style.display = "grid";
+
+        let left = total;
+        const paint = () => {
+            const ratio = left / total;
+            watchLabel.textContent = formatSeconds(left);
+            watchProgress.style.strokeDashoffset = String(watchCirc * (1 - ratio));
+            if (left <= 0) {
+                stopWatch();
+            }
+        };
+        paint();
+        watchTimer = setInterval(() => {
+            left -= 1;
+            paint();
+        }, 1000);
     }
 
     function splitResponse(status, body) {
@@ -489,11 +582,18 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
             } else {
                 setCards(dataCards, dataEmpty, parsed.detail);
             }
+
+            const countdown =
+                (body && body.countdown_seconds !== undefined) ? body.countdown_seconds : null;
+            if (countdown !== null) startWatch(countdown);
+            else watchWrap.style.display = "none";
         } catch (error) {
             errorBox.textContent = error.message;
             showBadge(false, "Failed");
             setCards(summaryCards, summaryEmpty, [{ key: "status", value: "Failed" }, { key: "message", value: "Request could not be completed" }]);
             setCards(dataCards, dataEmpty, []);
+            watchWrap.style.display = "none";
+            stopWatch();
         }
     }
 

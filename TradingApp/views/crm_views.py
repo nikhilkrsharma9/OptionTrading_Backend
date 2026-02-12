@@ -26,7 +26,10 @@ API_PAGES = {
             {"name": "currency_pair", "type": "text", "placeholder": "USDINR", "required": True},
             {"name": "option_type", "type": "select", "options": ["CALL", "PUT"], "required": True},
             {"name": "investment_amount", "type": "number", "step": "0.01", "required": True},
-            {"name": "expiry_duration", "type": "select", "options": ["1m", "5m", "15m", "30m", "1h"], "required": True},
+            {"name": "payout_percent", "type": "number", "step": "0.01", "required": False},
+            {"name": "equality_rule", "type": "select", "options": ["LOSE", "DRAW"], "required": False},
+            {"name": "expiry_duration", "type": "select", "options": ["1m", "5m", "15m", "30m", "1h"], "required": False},
+            {"name": "expiry_seconds", "type": "number", "step": "1", "required": False},
         ],
     },
     "option-order": {
@@ -38,7 +41,10 @@ API_PAGES = {
             {"name": "currency_pair", "type": "text", "placeholder": "USDINR", "required": True},
             {"name": "option_type", "type": "select", "options": ["CALL", "PUT"], "required": True},
             {"name": "investment_amount", "type": "number", "step": "0.01", "required": True},
-            {"name": "expiry_duration", "type": "select", "options": ["1m", "5m", "15m", "30m", "1h"], "required": True},
+            {"name": "payout_percent", "type": "number", "step": "0.01", "required": False},
+            {"name": "equality_rule", "type": "select", "options": ["LOSE", "DRAW"], "required": False},
+            {"name": "expiry_duration", "type": "select", "options": ["1m", "5m", "15m", "30m", "1h"], "required": False},
+            {"name": "expiry_seconds", "type": "number", "step": "1", "required": False},
         ],
     },
     "option-pnl": {

@@ -22,8 +22,11 @@ class FxRiskEngineApi(APIView):
             currency_pair = request.data["currency_pair"]
             option_type = request.data["option_type"].upper()
             investment_amount = float(request.data["investment_amount"])
-            expiry_duration = FxBinaryConfigService.normalize_duration(
-                request.data["expiry_duration"]
+            requested_payout_percent = request.data.get("payout_percent")
+            requested_equality_rule = request.data.get("equality_rule")
+            expiry_duration, expiry_seconds = FxBinaryConfigService.resolve_expiry(
+                request.data.get("expiry_duration"),
+                request.data.get("expiry_seconds"),
             )
 
             if option_type not in ("CALL", "PUT"):
@@ -33,12 +36,15 @@ class FxRiskEngineApi(APIView):
                 return Response({"allowed": False, "reason": "INVALID_INVESTMENT_AMOUNT"}, status=200)
 
             config = FxBinaryConfigService.get_asset_config(currency_pair)
-            payout_percent = config.payout_percent
+            payout_percent = FxBinaryConfigService.resolve_payout_percent(
+                config, requested_payout_percent
+            )
+            equality_rule = FxBinaryConfigService.resolve_equality_rule(
+                config, requested_equality_rule
+            )
             spot_price = FxCurrencyService.get_pair_price(currency_pair)
             strike_price = round(spot_price, 6)
-            expiry_datetime = timezone.now() + timedelta(
-                minutes=FxBinaryConfigService.get_duration_minutes(expiry_duration)
-            )
+            expiry_datetime = timezone.now() + timedelta(seconds=expiry_seconds)
 
             FxOptionExpiryService.close_expired_positions(user_id=user_id)
 
@@ -91,10 +97,11 @@ class FxRiskEngineApi(APIView):
                     "strike_price": strike_price,
                     "investment_amount": investment_amount,
                     "payout_percent": payout_percent,
+                    "equality_rule": equality_rule,
                     "expiry_duration": expiry_duration,
+                    "expiry_seconds": expiry_seconds,
                     "expiry_datetime": expiry_datetime,
-                    "countdown_seconds": FxBinaryConfigService.get_duration_minutes(expiry_duration) * 60,
-                    "equality_rule": config.equality_rule,
+                    "countdown_seconds": expiry_seconds,
                     "potential_profit": potential_profit,
                     "potential_credit": potential_credit,
                 },

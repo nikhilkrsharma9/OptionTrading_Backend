@@ -21,6 +21,34 @@ class FxBinaryConfigService:
     def get_duration_minutes(cls, duration: str) -> int:
         return cls.DURATION_MINUTES[cls.normalize_duration(duration)]
 
+    @classmethod
+    def resolve_expiry(cls, expiry_duration: str | None, expiry_seconds: int | None) -> tuple[str, int]:
+        if expiry_seconds is not None:
+            seconds = int(expiry_seconds)
+            if seconds < 10 or seconds > 24 * 60 * 60:
+                raise ValueError("expiry_seconds must be between 10 and 86400")
+            return "custom", seconds
+        duration = cls.normalize_duration(expiry_duration or "1m")
+        return duration, cls.get_duration_minutes(duration) * 60
+
+    @staticmethod
+    def resolve_payout_percent(config: AssetConfig, requested_payout_percent) -> float:
+        if requested_payout_percent is None:
+            return float(config.payout_percent)
+        payout = float(requested_payout_percent)
+        if payout <= 0 or payout > 10:
+            raise ValueError("payout_percent must be > 0 and <= 10")
+        return payout
+
+    @staticmethod
+    def resolve_equality_rule(config: AssetConfig, requested_rule) -> str:
+        if requested_rule is None:
+            return config.equality_rule
+        value = str(requested_rule).upper()
+        if value not in ("LOSE", "DRAW"):
+            raise ValueError("equality_rule must be LOSE or DRAW")
+        return value
+
     @staticmethod
     def get_asset_config(currency_pair: str) -> AssetConfig:
         config, _ = AssetConfig.objects.get_or_create(
