@@ -4,6 +4,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from ...models import FxOptionPosition
+from ...serializers import FxOptionPnLResponseSerializer
 from ..Services.FxCurrencyService import FxCurrencyService
 from ..Services.FxOptionCloseService import FxOptionCloseService
 
@@ -40,28 +41,27 @@ class FxOptionPnLApi(APIView):
             else:
                 currently_winning = spot_price < position.strike_price
 
-            return Response(
-                {
-                    "position_id": position.id,
-                    "currency_pair": position.currency_pair,
-                    "option_type": position.option_type,
-                    "spot_price": spot_price,
-                    "strike_price": position.strike_price,
-                    "expiry_datetime": position.expiry_datetime,
-                    "investment_amount": position.investment_amount,
-                    "payout_percent": position.payout_percent,
-                    "equality_rule": position.equality_rule,
-                    "expiry_duration": position.expiry_duration,
-                    "expiry_seconds": position.expiry_seconds,
-                    "countdown_seconds": max(
-                        int((position.expiry_datetime - timezone.now()).total_seconds()),
-                        0,
-                    ),
-                    "status": "OPEN",
-                    "direction": "WINNING" if currently_winning else "LOSING",
-                    "settlement_event_channel": "fx_option_results",
-                }
-            )
+            payload = {
+                "position_id": position.id,
+                "currency_pair": position.currency_pair,
+                "option_type": position.option_type,
+                "spot_price": spot_price,
+                "strike_price": position.strike_price,
+                "expiry_datetime": position.expiry_datetime,
+                "investment_amount": position.investment_amount,
+                "payout_percent": position.payout_percent,
+                "equality_rule": position.equality_rule,
+                "expiry_duration": position.expiry_duration,
+                "expiry_seconds": position.expiry_seconds,
+                "countdown_seconds": max(
+                    int((position.expiry_datetime - timezone.now()).total_seconds()),
+                    0,
+                ),
+                "status": "OPEN",
+                "direction": "WINNING" if currently_winning else "LOSING",
+                "settlement_event_channel": "fx_option_results",
+            }
+            return Response(FxOptionPnLResponseSerializer(payload).data)
 
         except FxOptionPosition.DoesNotExist:
             return Response(

@@ -7,6 +7,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from ...models import AccountBalance, FxOptionPosition
+from ...serializers import FxOptionOrderResponseSerializer
 from ..Services.FxCurrencyService import FxCurrencyService
 from ..Services.FxOderEngineService import FxOptionOrderEngineService
 from ..Services.FxOptionExpiryService import FxOptionExpiryService
@@ -111,24 +112,25 @@ class FxOptionOrderApi(APIView):
                 expiry_datetime=expiry_datetime,
             )
 
+            payload = {
+                "user_id": user_id,
+                "order_id": order.id,
+                "position_id": position.id,
+                "status": "OPEN",
+                "currency_pair": currency_pair,
+                "option_type": option_type,
+                "strike_price": strike_price,
+                "spot_price": spot_price,
+                "investment_amount": investment_amount,
+                "payout_percent": payout_percent,
+                "equality_rule": equality_rule,
+                "expiry_duration": expiry_duration,
+                "expiry_seconds": expiry_seconds,
+                "expiry_datetime": expiry_datetime,
+                "countdown_seconds": expiry_seconds,
+            }
             return Response(
-                {
-                    "user_id": user_id,
-                    "order_id": order.id,
-                    "position_id": position.id,
-                    "status": "OPEN",
-                    "currency_pair": currency_pair,
-                    "option_type": option_type,
-                    "strike_price": strike_price,
-                    "spot_price": spot_price,
-                    "investment_amount": investment_amount,
-                    "payout_percent": payout_percent,
-                    "equality_rule": equality_rule,
-                    "expiry_duration": expiry_duration,
-                    "expiry_seconds": expiry_seconds,
-                    "expiry_datetime": expiry_datetime,
-                    "countdown_seconds": expiry_seconds,
-                },
+                FxOptionOrderResponseSerializer(payload).data,
                 status=status.HTTP_201_CREATED,
             )
 

@@ -7,6 +7,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from ...models import AccountBalance, FxOptionPosition
+from ...serializers import FxRiskCheckAllowedResponseSerializer
 from ..Services.FxCurrencyService import FxCurrencyService
 from ..Services.FxOptionExpiryService import FxOptionExpiryService
 from ..Services.FxRiskEngineService import FxOptionRiskEngineService
@@ -90,20 +91,21 @@ class FxRiskEngineApi(APIView):
 
             potential_profit = investment_amount * payout_percent
             potential_credit = investment_amount + potential_profit
+            payload = {
+                "allowed": True,
+                "strike_price": strike_price,
+                "investment_amount": investment_amount,
+                "payout_percent": payout_percent,
+                "equality_rule": equality_rule,
+                "expiry_duration": expiry_duration,
+                "expiry_seconds": expiry_seconds,
+                "expiry_datetime": expiry_datetime,
+                "countdown_seconds": expiry_seconds,
+                "potential_profit": potential_profit,
+                "potential_credit": potential_credit,
+            }
             return Response(
-                {
-                    "allowed": True,
-                    "strike_price": strike_price,
-                    "investment_amount": investment_amount,
-                    "payout_percent": payout_percent,
-                    "equality_rule": equality_rule,
-                    "expiry_duration": expiry_duration,
-                    "expiry_seconds": expiry_seconds,
-                    "expiry_datetime": expiry_datetime,
-                    "countdown_seconds": expiry_seconds,
-                    "potential_profit": potential_profit,
-                    "potential_credit": potential_credit,
-                },
+                FxRiskCheckAllowedResponseSerializer(payload).data,
                 status=status.HTTP_200_OK,
             )
 
