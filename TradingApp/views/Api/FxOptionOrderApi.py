@@ -126,7 +126,7 @@ class FxOptionOrderApi(APIView):
                 "equality_rule": equality_rule,
                 "expiry_duration": expiry_duration,
                 "expiry_seconds": expiry_seconds,
-                "expiry_datetime": expiry_datetime,
+                "expiry_datetime": expiry_datetime.isoformat() if hasattr(expiry_datetime, 'isoformat') else expiry_datetime,
                 "countdown_seconds": expiry_seconds,
             }
             return Response(
