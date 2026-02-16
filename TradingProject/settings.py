@@ -29,9 +29,21 @@ environ.Env.read_env(BASE_DIR / ".env")
 SECRET_KEY = "django-insecure-z6f!v34@!en7@(cv_%g%&rk!ad*73*tse$dgxbd6k%p0d8ot94"
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = env.bool("DEBUG", default=True)
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = env.list(
+    "ALLOWED_HOSTS",
+    default=["127.0.0.1", "localhost", "oserver.testcrm.co.in"],
+)
+
+CSRF_TRUSTED_ORIGINS = env.list(
+    "CSRF_TRUSTED_ORIGINS",
+    default=[
+        "http://127.0.0.1",
+        "http://localhost",
+        "https://oserver.testcrm.co.in",
+    ],
+)
 
 #===============================================
 # Application definition

@@ -3,6 +3,14 @@ from django.shortcuts import redirect, render
 
 from ..models import TradingUser
 
+"""BUY side:
+CALL -> win if close > strike
+PUT  -> win if close < strike
+
+SELL side:
+CALL -> win if close <= strike (tie handled as no BUY win in your code path)
+PUT  -> win if close >= strike"""
+
 API_PAGES = {
     "currency-price": {
         "title": "FX Spot Feed",
