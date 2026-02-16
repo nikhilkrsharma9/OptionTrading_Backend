@@ -22,10 +22,10 @@ class TradingappConfig(AppConfig):
         from .views.Services.FxOptionExpiryService import FxOptionExpiryService
 
         def scheduler():
-            print("FX Option Auto-Expiry background service started.")
+            print("FX Option Auto-Close background service started.")
             while True:
                 try:
-                    results = FxOptionExpiryService.close_expired_positions()
+                    results = FxOptionExpiryService.close_timer_reached_positions()
                     details = results.get("details", [])
                     if details:
                         header = f"{'ID':<8} | {'Result':<8} | {'Close Price':<12} | {'Invest':<10} | {'Credit':<10} | {'PnL':<10}"
@@ -43,11 +43,10 @@ class TradingappConfig(AppConfig):
                             )
                             print(row)
                         print("-" * len(header))
-
-                    msg = f"FX Option Auto-Expiry: Expired: {results['expired']} | Errors: {results['errors']}"
-                    print(msg)
+                        msg = f"FX Option Auto-Close: Closed: {results['closed']} | Errors: {results['errors']}"
+                        print(msg)
                 except Exception as e:
-                    print(f"FX Option Auto-Expiry Error: {e}")
+                    print(f"FX Option Auto-Close Error: {e}")
                 time.sleep(1)
 
         thread = threading.Thread(target=scheduler, daemon=True)

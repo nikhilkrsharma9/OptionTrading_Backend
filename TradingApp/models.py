@@ -1,14 +1,14 @@
 from django.db import models
 
 # Create your models here.
+class TradingUser(models.Model):
+    username = models.CharField(max_length=64, unique=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+
 class AssetConfig(models.Model):
-    EQUALITY_RULE = (
-        ("LOSE", "LOSE"),
-        ("DRAW", "DRAW"),
-    )
     currency_pair = models.CharField(max_length=10, unique=True)
     payout_percent = models.FloatField(default=0.8)
-    equality_rule = models.CharField(max_length=10, choices=EQUALITY_RULE, default="LOSE")
     max_pair_imbalance = models.FloatField(default=10000.0)
     is_active = models.BooleanField(default=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -18,15 +18,14 @@ class FxOptionOrder(models.Model):
     ORDER_STATUS=(
         ("OPEN", "OPEN"),
         ("CLOSED", "CLOSED"),
-        ("EXPIRED", "EXPIRED"),
     )
     user_id = models.IntegerField()
     currency_pair = models.CharField(max_length=10)
+    trade_side = models.CharField(max_length=4, default="BUY")
     option_type = models.CharField(max_length=4)
     strike_price = models.FloatField()
     investment_amount = models.FloatField()
     payout_percent = models.FloatField()
-    equality_rule = models.CharField(max_length=10, default="LOSE")
     expiry_duration = models.CharField(max_length=16, default="1m")
     expiry_seconds = models.IntegerField(default=60)
     expiry_datetime = models.DateTimeField()
@@ -36,11 +35,11 @@ class FxOptionOrder(models.Model):
 class FxOptionPosition(models.Model):
     user_id = models.IntegerField()
     currency_pair = models.CharField(max_length=10)
+    trade_side = models.CharField(max_length=4, default="BUY")
     option_type = models.CharField(max_length=4)
     strike_price = models.FloatField()
     investment_amount = models.FloatField()
     payout_percent = models.FloatField()
-    equality_rule = models.CharField(max_length=10, default="LOSE")
     expiry_duration = models.CharField(max_length=16, default="1m")
     expiry_seconds = models.IntegerField(default=60)
     realized_pnl = models.FloatField(null=True, blank=True)

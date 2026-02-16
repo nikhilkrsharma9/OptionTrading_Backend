@@ -3,6 +3,7 @@ from rest_framework.response import Response
 from rest_framework import status
 
 from ..Services.FxAccountLedgerService import AccountLedgerService
+from ._session_user import get_session_user_id
 
 
 class WithdrawApi(APIView):
@@ -13,7 +14,7 @@ class WithdrawApi(APIView):
 
     def post(self, request):
         try:
-            user_id = int(request.data["user_id"])
+            user_id = get_session_user_id(request)
             amount = float(request.data["amount"])
 
             if amount <= 0:

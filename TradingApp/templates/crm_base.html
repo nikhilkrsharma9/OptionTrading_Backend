@@ -135,9 +135,21 @@
 
         .crm-header-right {
             display: grid;
-            grid-template-columns: auto 170px;
+            grid-template-columns: auto 170px auto;
             align-items: center;
             gap: 10px;
+        }
+
+        .logout-btn {
+            text-decoration: none;
+            border: 1px solid #ef4444;
+            color: #b91c1c;
+            background: #fef2f2;
+            border-radius: 8px;
+            padding: 7px 10px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-align: center;
         }
 
         .mini-chart {
@@ -230,7 +242,7 @@
             <a href="/crm/account-deposit" class="{% if active_page == 'account-deposit' %}active{% endif %}">Deposit Funds</a>
             <a href="/crm/account-credit" class="{% if active_page == 'account-credit' %}active{% endif %}">Credit Adjustment</a>
             <a href="/crm/account-withdraw" class="{% if active_page == 'account-withdraw' %}active{% endif %}">Withdraw Funds</a>
-            <a href="/crm/option-close" class="{% if active_page == 'option-close' %}active{% endif %}">Force Close Position</a>
+            
             <a href="/apiForms" class="{% if active_page == 'api-forms' %}active{% endif %}">All API Forms</a>
         </nav>
     </aside>
@@ -249,6 +261,7 @@
                         <path class="line" id="header-sparkline-line"></path>
                     </svg>
                 </div>
+                <a class="logout-btn" href="/logout">Logout</a>
             </div>
         </header>
 

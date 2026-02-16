@@ -14,7 +14,7 @@ class FxBinaryConfigService:
     def normalize_duration(cls, duration: str) -> str:
         value = (duration or "").strip().lower()
         if value not in cls.DURATION_MINUTES:
-            raise ValueError("expiry_duration must be one of: 1m, 5m, 15m, 30m, 1h")
+            raise ValueError("auto_close_duration must be one of: 1m, 5m, 15m, 30m, 1h")
         return value
 
     @classmethod
@@ -27,12 +27,12 @@ class FxBinaryConfigService:
         if raw_duration.endswith("s") and raw_duration[:-1].isdigit():
             seconds = int(raw_duration[:-1])
             if seconds < 10:
-                raise ValueError("expiry_duration seconds must be at least 10s")
+                raise ValueError("auto_close_duration seconds must be at least 10s")
             return f"{seconds}s", seconds
         if raw_duration.isdigit():
             seconds = int(raw_duration)
             if seconds < 10:
-                raise ValueError("expiry_duration seconds must be at least 10")
+                raise ValueError("auto_close_duration seconds must be at least 10")
             return f"{seconds}s", seconds
         if expiry_seconds is not None:
             seconds = int(expiry_seconds)
@@ -52,21 +52,11 @@ class FxBinaryConfigService:
         return payout
 
     @staticmethod
-    def resolve_equality_rule(config: AssetConfig, requested_rule) -> str:
-        if requested_rule is None:
-            return config.equality_rule
-        value = str(requested_rule).upper()
-        if value not in ("LOSE", "DRAW"):
-            raise ValueError("equality_rule must be LOSE or DRAW")
-        return value
-
-    @staticmethod
     def get_asset_config(currency_pair: str) -> AssetConfig:
         config, _ = AssetConfig.objects.get_or_create(
             currency_pair=currency_pair,
             defaults={
                 "payout_percent": 0.8,
-                "equality_rule": "LOSE",
                 "max_pair_imbalance": 10000.0,
                 "is_active": True,
             },

@@ -7,6 +7,7 @@ from ...models import FxOptionPosition
 from ...serializers import FxOptionPnLResponseSerializer
 from ..Services.FxCurrencyService import FxCurrencyService
 from ..Services.FxOptionCloseService import FxOptionCloseService
+from ._session_user import get_session_user_id
 
 
 class FxOptionPnLApi(APIView):
@@ -14,18 +15,18 @@ class FxOptionPnLApi(APIView):
 
     def get(self, request, position_id: int):
         try:
-            position = FxOptionPosition.objects.get(id=position_id, is_open=True)
+            user_id = get_session_user_id(request)
+            position = FxOptionPosition.objects.get(id=position_id, user_id=user_id)
 
-            if position.expiry_datetime <= timezone.now():
+            if position.is_open and position.expiry_datetime <= timezone.now():
                 result = FxOptionCloseService.close_position(
                     position_id=position.id,
-                    order_status="EXPIRED",
                 )
                 return Response(
                     {
                         "position_id": position.id,
-                        "status": "EXPIRED",
-                        "detail": "Position expired and was auto-settled.",
+                        "status": "CLOSED",
+                        "detail": "Timer reached and trade was auto-closed.",
                         "result": result["result"],
                         "close_price": result["close_price"],
                         "credited_amount": result["credited_amount"],
@@ -35,24 +36,56 @@ class FxOptionPnLApi(APIView):
                     status=status.HTTP_200_OK,
                 )
 
+            if not position.is_open:
+                return Response(
+                    {
+                        "position_id": position.id,
+                        "status": "CLOSED",
+                        "currency_pair": position.currency_pair,
+                        "trade_side": position.trade_side,
+                        "option_type": position.option_type,
+                        "strike_price": position.strike_price,
+                        "close_price": position.close_price,
+                        "investment_amount": position.investment_amount,
+                        "premium_paid": position.investment_amount,
+                        "payout_percent": position.payout_percent,
+                        "auto_close_duration": position.expiry_duration,
+                        "auto_close_seconds": position.expiry_seconds,
+                        "auto_close_datetime": position.expiry_datetime,
+                        "countdown_seconds": 0,
+                        "result": position.result,
+                        "credited_amount": (
+                            position.investment_amount + (position.investment_amount * position.payout_percent)
+                            if position.result == "WIN" else 0.0
+                        ),
+                        "realized_pnl": position.realized_pnl,
+                        "closed_at": position.closed_at,
+                        "settlement_event_channel": "fx_option_results",
+                    },
+                    status=status.HTTP_200_OK,
+                )
+
             spot_price = FxCurrencyService.get_pair_price(position.currency_pair)
-            if position.option_type == "CALL":
-                currently_winning = spot_price > position.strike_price
-            else:
-                currently_winning = spot_price < position.strike_price
+            currently_winning = FxOptionCloseService._is_win(
+                position.trade_side,
+                position.option_type,
+                spot_price,
+                position.strike_price,
+            )
 
             payload = {
                 "position_id": position.id,
                 "currency_pair": position.currency_pair,
+                "trade_side": position.trade_side,
                 "option_type": position.option_type,
                 "spot_price": spot_price,
                 "strike_price": position.strike_price,
-                "expiry_datetime": position.expiry_datetime,
+                "auto_close_datetime": position.expiry_datetime,
                 "investment_amount": position.investment_amount,
+                "premium_paid": position.investment_amount,
                 "payout_percent": position.payout_percent,
-                "equality_rule": position.equality_rule,
-                "expiry_duration": position.expiry_duration,
-                "expiry_seconds": position.expiry_seconds,
+                "auto_close_duration": position.expiry_duration,
+                "auto_close_seconds": position.expiry_seconds,
                 "countdown_seconds": max(
                     int((position.expiry_datetime - timezone.now()).total_seconds()),
                     0,
@@ -64,10 +97,7 @@ class FxOptionPnLApi(APIView):
             return Response(FxOptionPnLResponseSerializer(payload).data)
 
         except FxOptionPosition.DoesNotExist:
-            return Response(
-                {"error": "Position not found or already closed"},
-                status=status.HTTP_404_NOT_FOUND,
-            )
+            return Response({"error": "Position not found"}, status=status.HTTP_404_NOT_FOUND)
 
         except Exception as error:
             return Response(

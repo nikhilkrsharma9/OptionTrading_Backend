@@ -14,42 +14,45 @@ class FxOptionCloseService:
 
     - CLOSES an OPEN position
     - Uses direction-only settlement
-    - Manual close and expiry use the same logic
+    - Timer-based settlement with direction-only logic
     """
 
     @staticmethod
-    def _is_win(option_type: str, close_price: float, strike_price: float) -> bool:
+    def _is_win(trade_side: str, option_type: str, close_price: float, strike_price: float) -> bool:
         if option_type == "CALL":
-            return close_price > strike_price
-        if option_type == "PUT":
-            return close_price < strike_price
-        raise Exception("Invalid option type")
+            buy_win = close_price > strike_price
+        elif option_type == "PUT":
+            buy_win = close_price < strike_price
+        else:
+            raise Exception("Invalid option type")
+
+        if trade_side == "BUY":
+            return buy_win
+        if trade_side == "SELL":
+            return not buy_win and close_price != strike_price
+        raise Exception("Invalid trade side")
 
     @staticmethod
     @transaction.atomic
-    def close_position(*, position_id: int, order_status: str = "CLOSED"):
+    def close_position(*, position_id: int):
         position = FxOptionPosition.objects.select_for_update().get(id=position_id)
         if not position.is_open:
             raise Exception("Position already settled")
 
         now = timezone.now()
-        # Manual close is allowed only before expiry.
-        if order_status != "EXPIRED" and now >= position.expiry_datetime:
-            raise Exception("Position is expired; cannot be manually closed")
-        # Expiry settlement is allowed only at/after expiry.
-        if order_status == "EXPIRED" and now < position.expiry_datetime:
-            raise Exception("Position is not expired yet")
+        if now < position.expiry_datetime:
+            raise Exception("Timer not reached yet")
 
         matching_order = (
             FxOptionOrder.objects.select_for_update()
             .filter(
                 user_id=position.user_id,
                 currency_pair=position.currency_pair,
+                trade_side=position.trade_side,
                 option_type=position.option_type,
                 strike_price=position.strike_price,
                 investment_amount=position.investment_amount,
                 payout_percent=position.payout_percent,
-                equality_rule=position.equality_rule,
                 expiry_duration=position.expiry_duration,
                 expiry_seconds=position.expiry_seconds,
                 expiry_datetime=position.expiry_datetime,
@@ -63,27 +66,22 @@ class FxOptionCloseService:
 
         close_price = FxCurrencyService.get_pair_price(position.currency_pair)
         investment_amount = position.investment_amount
-        # If still open at expiry, always settle as full loss.
-        if order_status == "EXPIRED":
+        win = FxOptionCloseService._is_win(
+            position.trade_side,
+            position.option_type,
+            close_price,
+            position.strike_price,
+        )
+        payout_profit = investment_amount * position.payout_percent
+        premium_paid = investment_amount
+        if win:
+            credit_amount = investment_amount + payout_profit
+            realized_pnl = payout_profit
+            result = "WIN"
+        else:
             credit_amount = 0.0
             realized_pnl = -investment_amount
-            result = "EXPIRED (FULL LOSS)"
-        else:
-            is_equal = close_price == position.strike_price
-            win = FxOptionCloseService._is_win(position.option_type, close_price, position.strike_price)
-            payout_profit = investment_amount * position.payout_percent
-            if win:
-                credit_amount = investment_amount + payout_profit
-                realized_pnl = payout_profit
-                result = "WIN"
-            elif is_equal and position.equality_rule == "DRAW":
-                credit_amount = investment_amount
-                realized_pnl = 0.0
-                result = "DRAW"
-            else:
-                credit_amount = 0.0
-                realized_pnl = -investment_amount
-                result = "LOSE"
+            result = "LOSE"
 
         position.is_open = False
         position.closed_at = timezone.now()
@@ -92,7 +90,7 @@ class FxOptionCloseService:
         position.result = result
         position.save()
 
-        matching_order.status = order_status
+        matching_order.status = "CLOSED"
         matching_order.save(update_fields=["status"])
 
         if credit_amount > 0:
@@ -111,11 +109,12 @@ class FxOptionCloseService:
                     "position_id": position.id,
                     "user_id": position.user_id,
                     "currency_pair": position.currency_pair,
+                    "trade_side": position.trade_side,
                     "result": result,
                     "close_price": close_price,
                     "strike_price": position.strike_price,
                     "credited_amount": credit_amount,
-                    "status": order_status,
+                    "status": "CLOSED",
                 }
             )
             redis_conn.publish(
@@ -127,12 +126,13 @@ class FxOptionCloseService:
 
         return {
             "position_id": position.id,
-            "status": order_status,
+            "status": "CLOSED",
+            "trade_side": position.trade_side,
             "result": result,
             "close_price": close_price,
             "investment_amount": investment_amount,
+            "premium_paid": premium_paid,
             "payout_percent": position.payout_percent,
-            "equality_rule": position.equality_rule,
             "credited_amount": credit_amount,
             "realized_pnl": realized_pnl,
         }

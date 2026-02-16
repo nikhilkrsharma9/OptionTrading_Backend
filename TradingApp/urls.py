@@ -3,11 +3,16 @@ from django.urls import path
 # ===========================================================================
 #                               TEMPLATES
 # ===========================================================================
-from .views.crm_views import api_forms_page, crm_api_page, crm_home
+from .views.crm_views import api_forms_page, crm_api_page, crm_home, fake_login_page, fake_logout
 urlpatterns = [
-    path("crm", crm_home),
-    path("crm/<slug:api_key>", crm_api_page),
-    path("apiForms", api_forms_page),
+    path("", fake_login_page, name="login"),
+    path("login", fake_login_page),
+    path("login/", fake_login_page),
+    path("logout", fake_logout, name="logout"),
+    path("logout/", fake_logout),
+    path("crm", crm_home, name="crm_home"),
+    path("crm/<slug:api_key>", crm_api_page, name="crm_api_page"),
+    path("apiForms", api_forms_page, name="api_forms"),
 ]
 
 # ===========================================================================
@@ -27,10 +32,8 @@ urlpatterns += [
 # ===========================================================================
 #                               PUT / CALL (Open + close Trades)
 # ===========================================================================
-from .views.Api.FxOptionCloseApi import FxOptionCloseApi
 from .views.Api.FxOptionOrderApi import FxOptionOrderApi
 urlpatterns += [
-        path('optionClose', FxOptionCloseApi.as_view()),
         path('optionOrder', FxOptionOrderApi.as_view()),
 ]
 
@@ -42,9 +45,11 @@ from .views.Api.AccountLedgerApi import AccountLedgerApi
 from .views.Api.DepositApi import DepositApi
 from .views.Api.CreditApi import CreditApi
 from .views.Api.WithdrawApi import WithdrawApi
+from .views.Api.FakeLoginApi import FakeLoginApi
 urlpatterns += [
-    path('accountBalance/<int:user_id>', AccountBalanceApi.as_view()),
-    path('accountLedger/<int:user_id>', AccountLedgerApi.as_view()),
+    path('fakeLogin', FakeLoginApi.as_view()),
+    path('accountBalance', AccountBalanceApi.as_view()),
+    path('accountLedger', AccountLedgerApi.as_view()),
     path('accountDeposit', DepositApi.as_view()),
     path('accountCredit', CreditApi.as_view()),
     path('accountWithdraw', WithdrawApi.as_view()),

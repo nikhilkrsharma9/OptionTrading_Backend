@@ -6,13 +6,13 @@ logger = logging.getLogger(__name__)
 
 
 class Command(BaseCommand):
-    help = "Auto-expire FX option positions and settle PnL"
+    help = "Auto-close timer-reached FX option positions and settle PnL"
 
     def handle(self, *args, **options):
-        self.stdout.write("Starting FX option auto-expiry job...")
+        self.stdout.write("Starting FX option auto-close job...")
 
         try:
-            results = FxOptionExpiryService.close_expired_positions()
+            results = FxOptionExpiryService.close_timer_reached_positions()
 
             details = results.get("details", [])
             if details:
@@ -33,13 +33,13 @@ class Command(BaseCommand):
 
             self.stdout.write(
                 self.style.SUCCESS(
-                    f"FX option auto-expiry completed. "
-                    f"Expired: {results['expired']} | Errors: {results['errors']}"
+                    f"FX option auto-close completed. "
+                    f"Closed: {results['closed']} | Errors: {results['errors']}"
                 )
             )
 
         except Exception as e:
-            logger.exception("FX option auto-expiry failed")
+            logger.exception("FX option auto-close failed")
             self.stderr.write(
-                self.style.ERROR(f"Auto-expiry failed: {str(e)}")
+                self.style.ERROR(f"Auto-close failed: {str(e)}")
             )

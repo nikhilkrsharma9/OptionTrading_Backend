@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f5f7fb; margin: 0; }
+        .wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+        .card { width: 100%; max-width: 360px; background: #fff; border-radius: 10px; padding: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); }
+        h1 { margin: 0 0 16px; font-size: 22px; }
+        label { display: block; font-size: 13px; margin: 10px 0 6px; }
+        input { width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; }
+        button { margin-top: 16px; width: 100%; padding: 10px; border: 0; border-radius: 6px; background: #0f766e; color: #fff; cursor: pointer; }
+        .errorlist { color: #b91c1c; margin: 0 0 12px; padding-left: 18px; font-size: 13px; }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <form class="card" method="post">
+        <h1>Simple Login</h1>
+        {% csrf_token %}
+        {% if error %}<p style="color:#b91c1c;font-size:13px;">{{ error }}</p>{% endif %}
+        <label for="username">Username</label>
+        <input id="username" name="username" type="text" placeholder="Enter any name" required />
+        <button type="submit">Login</button>
+    </form>
+</div>
+</body>
+</html>

@@ -128,7 +128,13 @@ USE_TZ = True
 # Django REST Framework: enforce a single datetime response format.
 REST_FRAMEWORK = {
     "DATETIME_FORMAT": "%Y-%m-%d %H:%M:%S",
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework.authentication.SessionAuthentication",
+    ],
 }
+
+LOGIN_REDIRECT_URL = "/crm"
+LOGOUT_REDIRECT_URL = "/login/"
 
 
 # Static files (CSS, JavaScript, Images)

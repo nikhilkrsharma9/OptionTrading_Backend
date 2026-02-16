@@ -321,15 +321,16 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
         currency_pair: "Currency Pair",
         option_type: "Option Type",
         investment_amount: "Investment Amount",
+        premium_paid: "Premium Paid",
         payout_percent: "Payout Percent",
-        expiry_duration: "Expiry Duration",
-        expiry_datetime: "Expiry Date & Time",
+        auto_close_duration: "Auto Close Duration",
+        expiry_datetime: "Timer Close Time",
         spot_price: "Spot Price",
         strike_price: "Strike Price",
         premium: "Premium",
         potential_profit: "Potential Profit",
         potential_credit: "Potential Credit",
-        equality_rule: "Equality Rule",
+        potential_loss: "Potential Loss",
         countdown_seconds: "Countdown Seconds",
         settlement_event_channel: "Result Event Channel",
         direction: "Direction",
@@ -364,6 +365,7 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
     const watchRadius = 46;
     const watchCirc = 2 * Math.PI * watchRadius;
     let watchTimer = null;
+    let settleTimeout = null;
 
     watchProgress.style.strokeDasharray = `${watchCirc}`;
     watchProgress.style.strokeDashoffset = `${watchCirc}`;
@@ -473,19 +475,19 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
 
     function renderForm() {
         const fieldsHtml = endpoint.fields.map((field) => {
-            if (field.name === "expiry_duration") {
+            if (field.name === "auto_close_duration") {
                 return `
-                    <label>Expiry Duration
+                    <label>Auto Close Duration
                         <div class="dial-wrap">
-                            <div class="dial-value" data-dial-value="expiry_duration">300s (05:00)</div>
+                            <div class="dial-value" data-dial-value="auto_close_duration">300s (05:00)</div>
                             <div class="dial-manual-wrap">
-                                <input class="dial-manual" data-dial-hour="expiry_duration" type="number" min="0" step="1" value="00" />
+                                <input class="dial-manual" data-dial-hour="auto_close_duration" type="number" min="0" step="1" value="00" />
                                 <span class="dial-sep">:</span>
-                                <input class="dial-manual" data-dial-min="expiry_duration" type="number" min="0" max="59" step="1" value="05" />
+                                <input class="dial-manual" data-dial-min="auto_close_duration" type="number" min="0" max="59" step="1" value="05" />
                                 <span class="dial-sep">:</span>
-                                <input class="dial-manual" data-dial-sec="expiry_duration" type="number" min="0" max="59" step="1" value="00" />
+                                <input class="dial-manual" data-dial-sec="auto_close_duration" type="number" min="0" max="59" step="1" value="00" />
                             </div>
-                            <input name="expiry_duration" type="hidden" value="300s" />
+                            <input name="auto_close_duration" type="hidden" value="300s" />
                         </div>
                     </label>
                 `;
@@ -513,11 +515,11 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
     }
 
     function setupExpiryDial() {
-        const valueEl = form.querySelector('[data-dial-value="expiry_duration"]');
-        const manualHourEl = form.querySelector('[data-dial-hour="expiry_duration"]');
-        const manualMinEl = form.querySelector('[data-dial-min="expiry_duration"]');
-        const manualSecEl = form.querySelector('[data-dial-sec="expiry_duration"]');
-        const input = form.querySelector('input[name="expiry_duration"]');
+        const valueEl = form.querySelector('[data-dial-value="auto_close_duration"]');
+        const manualHourEl = form.querySelector('[data-dial-hour="auto_close_duration"]');
+        const manualMinEl = form.querySelector('[data-dial-min="auto_close_duration"]');
+        const manualSecEl = form.querySelector('[data-dial-sec="auto_close_duration"]');
+        const input = form.querySelector('input[name="auto_close_duration"]');
         if (!valueEl || !manualHourEl || !manualMinEl || !manualSecEl || !input) return;
 
         const min = 10;
@@ -575,10 +577,10 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
 
     function getValues() {
         const values = {};
-        const manualHourEl = form.querySelector('[data-dial-hour="expiry_duration"]');
-        const manualMinEl = form.querySelector('[data-dial-min="expiry_duration"]');
-        const manualSecEl = form.querySelector('[data-dial-sec="expiry_duration"]');
-        const expiryEl = form.querySelector('input[name="expiry_duration"]');
+        const manualHourEl = form.querySelector('[data-dial-hour="auto_close_duration"]');
+        const manualMinEl = form.querySelector('[data-dial-min="auto_close_duration"]');
+        const manualSecEl = form.querySelector('[data-dial-sec="auto_close_duration"]');
+        const expiryEl = form.querySelector('input[name="auto_close_duration"]');
         if (manualHourEl && manualMinEl && manualSecEl && expiryEl) {
             const h = parseInt(manualHourEl.value, 10);
             const m = parseInt(manualMinEl.value, 10);
@@ -604,12 +606,12 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
             if (field.name === "user_id") setField("user_id", "1");
             else if (field.name === "position_id") setField("position_id", "1");
             else if (field.name === "amount") setField("amount", "1000");
-            else if (field.name === "currency_pair") setField("currency_pair", "USDINR");
+            else if (field.name === "currency_pair") setField("currency_pair", "AUDUSD");
             else if (field.name === "option_type") setField("option_type", field.options ? field.options[0] : "CALL");
             else if (field.name === "investment_amount") setField("investment_amount", "1000");
             else if (field.name === "payout_percent") setField("payout_percent", "0.8");
-            else if (field.name === "equality_rule") setField("equality_rule", "LOSE");
-            else if (field.name === "expiry_duration") setField("expiry_duration", "300s");
+            
+            else if (field.name === "auto_close_duration") setField("auto_close_duration", "300s");
             else if (field.name === "spot_price") setField("spot_price", "86.123456");
             else if (field.name === "strike_price") setField("strike_price", "86.100000");
             else if (field.name === "days_to_expiry") setField("days_to_expiry", "7");
@@ -640,9 +642,13 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
             clearInterval(watchTimer);
             watchTimer = null;
         }
+        if (settleTimeout) {
+            clearTimeout(settleTimeout);
+            settleTimeout = null;
+        }
     }
 
-    function startWatch(totalSeconds) {
+    function startWatch(totalSeconds, onComplete) {
         stopWatch();
         const total = Math.max(1, parseInt(totalSeconds, 10) || 0);
         if (total <= 0) {
@@ -658,6 +664,7 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
             watchProgress.style.strokeDashoffset = String(watchCirc * (1 - ratio));
             if (left <= 0) {
                 stopWatch();
+                if (typeof onComplete === "function") onComplete();
             }
         };
         paint();
@@ -665,6 +672,35 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
             left -= 1;
             paint();
         }, 1000);
+    }
+
+    async function refreshPositionAfterTimer(positionId) {
+        if (!positionId) return;
+        try {
+            const response = await fetch(`/optionPnL/${positionId}`, {
+                method: "GET",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": getCookie("csrftoken")
+                }
+            });
+            const text = await response.text();
+            let body;
+            try {
+                body = JSON.parse(text);
+            } catch {
+                body = text;
+            }
+
+            const parsed = splitResponse(response.status, body);
+            showBadge(parsed.success, parsed.success ? "Completed" : "Needs Attention");
+            setCards(summaryCards, summaryEmpty, parsed.summary);
+            setCards(dataCards, dataEmpty, parsed.detail);
+            watchWrap.style.display = "none";
+            stopWatch();
+        } catch (error) {
+            errorBox.textContent = error.message;
+        }
     }
 
     function splitResponse(status, body) {
@@ -734,10 +770,14 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
                 setCards(dataCards, dataEmpty, parsed.detail);
             }
 
-            const countdown =
-                (body && body.countdown_seconds !== undefined) ? body.countdown_seconds : null;
-            if (countdown !== null) startWatch(countdown);
-            else watchWrap.style.display = "none";
+            const countdown = (body && body.countdown_seconds !== undefined) ? body.countdown_seconds : null;
+            const positionId = body && body.position_id ? body.position_id : null;
+            if (countdown !== null) {
+                startWatch(countdown, () => refreshPositionAfterTimer(positionId));
+            } else {
+                watchWrap.style.display = "none";
+                stopWatch();
+            }
         } catch (error) {
             errorBox.textContent = error.message;
             showBadge(false, "Failed");

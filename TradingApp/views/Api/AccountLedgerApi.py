@@ -2,9 +2,11 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from ...models import AccountLedger
 from ...serializers import AccountLedgerEntrySerializer
+from ._session_user import get_session_user_id
 
 class AccountLedgerApi(APIView):
-    def get(self, request, user_id: int):
+    def get(self, request):
+        user_id = get_session_user_id(request)
         entries = AccountLedger.objects.filter(
             user_id=user_id
         ).order_by("-created_at", "-id")

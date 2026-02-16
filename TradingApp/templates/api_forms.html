@@ -131,37 +131,27 @@ pre {
                     method: "POST",
                     path: "/riskEngine",
                     fields: [
-                        { name: "user_id", type: "number", step: "1", required: true },
-                        { name: "currency_pair", type: "text", placeholder: "USDINR", required: true },
+                        { name: "currency_pair", type: "text", placeholder: "AUDUSD", required: true },
+                        { name: "trade_side", type: "select", options: ["BUY", "SELL"], required: false },
                         { name: "option_type", type: "select", options: ["CALL", "PUT"], required: true },
                         { name: "investment_amount", type: "number", step: "0.01", required: true },
                         { name: "payout_percent", type: "number", step: "0.01", required: false },
-                        { name: "equality_rule", type: "select", options: ["LOSE", "DRAW"], required: false },
-                        { name: "expiry_duration", type: "text", placeholder: "1m or 300s", required: false }
+                        { name: "auto_close_duration", type: "text", placeholder: "1m or 300s", required: false }
                     ]
                 },
                 {
-                    title: "Execute Binary Option Buy",
+                    title: "Execute Binary Option Trade",
                     method: "POST",
                     path: "/optionOrder",
                     fields: [
-                        { name: "user_id", type: "number", step: "1", required: true },
-                        { name: "currency_pair", type: "text", placeholder: "USDINR", required: true },
+                        { name: "currency_pair", type: "text", placeholder: "AUDUSD", required: true },
+                        { name: "trade_side", type: "select", options: ["BUY", "SELL"], required: false },
                         { name: "option_type", type: "select", options: ["CALL", "PUT"], required: true },
                         { name: "investment_amount", type: "number", step: "0.01", required: true },
                         { name: "payout_percent", type: "number", step: "0.01", required: false },
-                        { name: "equality_rule", type: "select", options: ["LOSE", "DRAW"], required: false },
-                        { name: "expiry_duration", type: "text", placeholder: "1m or 300s", required: false }
+                        { name: "auto_close_duration", type: "text", placeholder: "1m or 300s", required: false }
                     ]
                 },
-                {
-                    title: "Force Close Position",
-                    method: "POST",
-                    path: "/optionClose",
-                    fields: [
-                        { name: "position_id", type: "number", step: "1", required: true }
-                    ]
-                }
             ]
         },
         {
@@ -172,7 +162,6 @@ pre {
                     method: "POST",
                     path: "/accountDeposit",
                     fields: [
-                        { name: "user_id", type: "number", step: "1", required: true },
                         { name: "amount", type: "number", step: "0.01", required: true }
                     ]
                 },
@@ -181,7 +170,6 @@ pre {
                     method: "POST",
                     path: "/accountCredit",
                     fields: [
-                        { name: "user_id", type: "number", step: "1", required: true },
                         { name: "amount", type: "number", step: "0.01", required: true },
                         { name: "reason", type: "text", placeholder: "ADMIN_CREDIT", required: false }
                     ]
@@ -191,25 +179,20 @@ pre {
                     method: "POST",
                     path: "/accountWithdraw",
                     fields: [
-                        { name: "user_id", type: "number", step: "1", required: true },
                         { name: "amount", type: "number", step: "0.01", required: true }
                     ]
                 },
                 {
                     title: "Account Balance",
                     method: "GET",
-                    path: "/accountBalance/{user_id}",
-                    fields: [
-                        { name: "user_id", type: "number", step: "1", required: true }
-                    ]
+                    path: "/accountBalance",
+                    fields: []
                 },
                 {
                     title: "Ledger Statement",
                     method: "GET",
-                    path: "/accountLedger/{user_id}",
-                    fields: [
-                        { name: "user_id", type: "number", step: "1", required: true }
-                    ]
+                    path: "/accountLedger",
+                    fields: []
                 }
             ]
         },

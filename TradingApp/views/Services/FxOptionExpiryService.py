@@ -7,15 +7,15 @@ from .FxOptionCloseService import FxOptionCloseService
 
 class FxOptionExpiryService:
     """
-    FX Option Expiry Service
+    FX Option Timer Settlement Service
 
-    - Auto-closes all expired OPEN positions
-    - Uses SAME logic as manual close
+    - Auto-settles all timer-reached OPEN positions
+    - Uses normal close/PnL logic
     - Safe to run multiple times
     """
 
     @staticmethod
-    def close_expired_positions(user_id: int | None = None):
+    def close_timer_reached_positions(user_id: int | None = None):
         now = timezone.now()
 
         queryset = FxOptionPosition.objects.filter(
@@ -27,7 +27,7 @@ class FxOptionExpiryService:
         expired_positions = queryset.values_list("id", flat=True)
 
         results = {
-            "expired": 0,
+            "closed": 0,
             "errors": 0,
             "details": [],
         }
@@ -37,11 +37,15 @@ class FxOptionExpiryService:
                 with transaction.atomic():
                     closed_details = FxOptionCloseService.close_position(
                         position_id=position_id,
-                        order_status="EXPIRED",
                     )
-                results["expired"] += 1
+                results["closed"] += 1
                 results["details"].append(closed_details)
             except Exception:
                 results["errors"] += 1
 
         return results
+
+    @staticmethod
+    def close_expired_positions(user_id: int | None = None):
+        # Backward-compatible alias.
+        return FxOptionExpiryService.close_timer_reached_positions(user_id=user_id)
