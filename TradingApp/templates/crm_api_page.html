@@ -68,6 +68,108 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
 .btn-put { background: linear-gradient(90deg, #b91c1c, #ef4444); }
 .error { margin: 0; color: #dc2626; font-size: 0.82rem; min-height: 1em; }
 
+.pair-live-card {
+    border: 1px solid #d0dae6;
+    border-radius: 10px;
+    background: #ffffff;
+    padding: 7px 8px;
+    display: grid;
+    gap: 4px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+}
+
+.pair-live-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.72rem;
+    color: #475569;
+    font-weight: 700;
+}
+
+.pair-live-badge {
+    border-radius: 999px;
+    border: 1px solid #cbd5e1;
+    padding: 1px 6px;
+    font-size: 0.64rem;
+    color: #334155;
+    background: #f8fafc;
+}
+
+.pair-live-pair {
+    font-size: 0.9rem;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    color: #0f172a;
+}
+
+.pair-live-price {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    font-size: 1rem;
+    font-weight: 800;
+    color: #0f172a;
+}
+
+.pair-live-sub {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.pair-live-updated {
+    font-size: 0.66rem;
+    color: #64748b;
+}
+
+.pair-live-hint {
+    font-size: 0.68rem;
+    color: #64748b;
+}
+
+.pair-live-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 8px;
+}
+
+.pair-live-metric {
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #f8fafc;
+    padding: 4px 6px;
+}
+
+.pair-live-metric strong {
+    display: block;
+    font-size: 0.62rem;
+    text-transform: uppercase;
+    color: #64748b;
+}
+
+.pair-live-metric span {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.pair-input-wrap input[name="currency_pair"] {
+    width: 170px;
+    max-width: 100%;
+}
+
+.pair-row {
+    display: grid;
+    grid-template-columns: 1fr 210px;
+    gap: 8px;
+    align-items: start;
+}
+
+.pair-live-inline-slot {
+    min-height: 1px;
+}
+
 .group {
     border: 1px solid var(--crm-line);
     border-radius: 8px;
@@ -238,6 +340,100 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
     font-size: 0.9rem;
 }
 
+.feed-tools {
+    display: grid;
+    grid-template-columns: 1fr 120px 120px 110px;
+    gap: 6px;
+    padding: 8px;
+    background: linear-gradient(90deg, #eef2ff, #ecfeff);
+}
+
+.feed-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 0 8px 8px;
+}
+
+.chip-btn {
+    width: auto;
+    border: 1px solid #c4b5fd;
+    background: linear-gradient(90deg, #eef2ff, #f5f3ff);
+    color: #5b21b6;
+    border-radius: 999px;
+    padding: 4px 8px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.feed-list {
+    border-top: 1px solid #c7d2fe;
+    max-height: 480px;
+    overflow: auto;
+    padding: 6px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 6px;
+    background: linear-gradient(180deg, #f8fafc, #eef2ff);
+}
+
+.feed-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 6px;
+    align-items: start;
+    padding: 5px 7px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 0.76rem;
+    background: linear-gradient(180deg, #ffffff, #f8fafc);
+}
+
+.feed-top {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px;
+    align-items: center;
+}
+
+.feed-meta {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 8px;
+    align-items: center;
+}
+
+.feed-pair { font-weight: 800; color: #312e81; letter-spacing: 0.2px; font-size: 0.96rem; }
+.feed-price {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    color: #0f172a;
+    font-weight: 700;
+    border-radius: 6px;
+    padding: 2px 4px;
+    font-size: 1.04rem;
+}
+.feed-tick { text-align: right; font-weight: 800; font-size: 0.92rem; }
+.feed-fav {
+    width: auto;
+    border: 1px solid #fbcfe8;
+    background: #fdf2f8;
+    color: #9d174d;
+    border-radius: 999px;
+    padding: 1px 8px;
+    font-size: 0.7rem;
+    cursor: pointer;
+}
+.feed-fav.active {
+    background: #fef3c7;
+    border-color: #f59e0b;
+    color: #92400e;
+}
+.tick-up { color: #16a34a; }
+.tick-down { color: #dc2626; }
+.tick-flat { color: #64748b; }
+.feed-empty { padding: 10px; color: #64748b; font-size: 0.8rem; }
+
 @media (max-width: 1180px) {
     .layout { grid-template-columns: 1fr; }
     .btn-row { grid-template-columns: 1fr; }
@@ -247,6 +443,9 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
 
 @media (max-width: 760px) {
     .ledger-row { grid-template-columns: 1fr; }
+    .feed-list { grid-template-columns: 1fr; max-height: 360px; }
+    .feed-tools { grid-template-columns: 1fr; }
+    .pair-row { grid-template-columns: 1fr; }
 }
 {% endblock %}
 
@@ -266,6 +465,25 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
                 <div class="btn-row double" id="option-buttons" style="display:none;">
                     <button type="button" class="btn-call" id="call-btn">Call</button>
                     <button type="button" class="btn-put" id="put-btn">Put</button>
+                </div>
+                <div class="pair-live-card" id="pair-live-card" style="display:none;">
+                    <div class="pair-live-head">
+                        <span>Live Pair Price</span>
+                        <span class="pair-live-badge" id="pair-live-badge">Watching</span>
+                    </div>
+                    <div class="pair-live-pair" id="pair-live-name">--</div>
+                    <div class="pair-live-price" id="pair-live-price">--</div>
+                    <div class="pair-live-sub">
+                        <span id="pair-live-tick">No Tick</span>
+                        <span class="pair-live-updated" id="pair-live-updated">Updated --:--:--</span>
+                    </div>
+                    <div class="pair-live-metrics">
+                        <div class="pair-live-metric"><strong>Status</strong><span id="pair-live-status">IDLE</span></div>
+                        <div class="pair-live-metric"><strong>Time Left</strong><span id="pair-live-left">--:--</span></div>
+                        <div class="pair-live-metric"><strong>Open Price</strong><span id="pair-live-open">--</span></div>
+                        <div class="pair-live-metric"><strong>Close Price</strong><span id="pair-live-close">--</span></div>
+                    </div>
+                    <div class="pair-live-hint" id="pair-live-hint">Enter a 6-letter pair like AUDUSD.</div>
                 </div>
                 <p class="error" id="error-box"></p>
             </div>
@@ -297,11 +515,36 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
                 </div>
                 <div class="cards" id="summary-cards"></div>
                 <div class="empty" id="summary-empty">No result yet.</div>
+                <div id="pair-live-result-slot"></div>
             </div>
             <div class="group">
                 <h3>More Details</h3>
                 <div class="cards" id="data-cards"></div>
                 <div class="empty" id="data-empty">No details yet.</div>
+            </div>
+            <div class="group" id="live-feed-shell" style="display:none;">
+                <h3>Live Price Feed</h3>
+                <div class="feed-tools">
+                    <input id="feed-filter" type="text" placeholder="Filter pair (e.g. USD, INR)" />
+                    <select id="feed-sort">
+                        <option value="alphabet">A-Z</option>
+                        <option value="movers_up">Top Movers Up</option>
+                        <option value="movers_down">Top Movers Down</option>
+                    </select>
+                    <select id="feed-speed">
+                        <option value="1000" selected>1s</option>
+                        <option value="2000">2s</option>
+                        <option value="5000">5s</option>
+                    </select>
+                    <button type="button" class="btn-demo" id="feed-toggle">Stop Live</button>
+                </div>
+                <div class="feed-tools" style="padding-top:0;">
+                    <label style="display:flex;align-items:center;gap:6px;"><input id="feed-favonly" type="checkbox" style="width:auto;" /> Favorites only</label>
+                </div>
+                <div class="feed-chips" id="feed-chips"></div>
+                <div class="feed-list" id="feed-list">
+                    <div class="feed-empty">Loading feed...</div>
+                </div>
             </div>
         </div>
     </article>
@@ -362,10 +605,36 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
     const optionButtons = document.getElementById("option-buttons");
     const callBtn = document.getElementById("call-btn");
     const putBtn = document.getElementById("put-btn");
+    const pairLiveCard = document.getElementById("pair-live-card");
+    const pairLiveName = document.getElementById("pair-live-name");
+    const pairLivePrice = document.getElementById("pair-live-price");
+    const pairLiveHint = document.getElementById("pair-live-hint");
+    const pairLiveTick = document.getElementById("pair-live-tick");
+    const pairLiveBadge = document.getElementById("pair-live-badge");
+    const pairLiveUpdated = document.getElementById("pair-live-updated");
+    const pairLiveStatus = document.getElementById("pair-live-status");
+    const pairLiveLeft = document.getElementById("pair-live-left");
+    const pairLiveOpen = document.getElementById("pair-live-open");
+    const pairLiveClose = document.getElementById("pair-live-close");
     const watchRadius = 46;
     const watchCirc = 2 * Math.PI * watchRadius;
     let watchTimer = null;
     let settleTimeout = null;
+    let liveFeedTimer = null;
+    let livePrevPrices = {};
+    let liveLatestPrices = {};
+    let liveHistory = {};
+    const liveMaxHistory = 24;
+    const liveFavStoreKey = "fx_feed_favorites";
+    let liveFavorites = new Set();
+    let pairCardTimer = null;
+    let pairCardPrevPrice = null;
+    let activeOrderPositionId = null;
+    let activeOrderCloseAtMs = null;
+    let activeOrderStatus = "IDLE";
+    let activeOrderOpenPrice = null;
+    let activeOrderClosePrice = null;
+    let pairLifecycleFetchInFlight = false;
 
     watchProgress.style.strokeDasharray = `${watchCirc}`;
     watchProgress.style.strokeDashoffset = `${watchCirc}`;
@@ -384,6 +653,188 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
             url = url.replace(`{${key}}`, encodeURIComponent(values[key]));
         });
         return url;
+    }
+
+    function resolvePairPrice(pair, pairMap) {
+        if (!pair || !pairMap) return null;
+        const normalized = pair.toUpperCase().trim();
+        if (normalized.length !== 6) return null;
+        const direct = Number(pairMap[normalized]);
+        if (Number.isFinite(direct)) return direct;
+        const inversePair = `${normalized.slice(3)}${normalized.slice(0, 3)}`;
+        const inverse = Number(pairMap[inversePair]);
+        if (Number.isFinite(inverse) && inverse !== 0) return 1 / inverse;
+        return null;
+    }
+
+    function setPairCardTick(curr) {
+        if (!Number.isFinite(curr) || !Number.isFinite(pairCardPrevPrice)) {
+            pairLiveTick.textContent = "No Tick";
+            pairLiveTick.style.color = "#64748b";
+            pairCardPrevPrice = Number.isFinite(curr) ? curr : pairCardPrevPrice;
+            return;
+        }
+        if (curr > pairCardPrevPrice) {
+            pairLiveTick.textContent = "Up Move";
+            pairLiveTick.style.color = "#16a34a";
+        } else if (curr < pairCardPrevPrice) {
+            pairLiveTick.textContent = "Down Move";
+            pairLiveTick.style.color = "#dc2626";
+        } else {
+            pairLiveTick.textContent = "No Change";
+            pairLiveTick.style.color = "#64748b";
+        }
+        pairCardPrevPrice = curr;
+    }
+
+    function formatLeft(sec) {
+        const s = Math.max(0, Number(sec) || 0);
+        const mm = String(Math.floor(s / 60)).padStart(2, "0");
+        const ss = String(s % 60).padStart(2, "0");
+        return `${mm}:${ss}`;
+    }
+
+    function setLifecycleView() {
+        if (pairLiveStatus) pairLiveStatus.textContent = activeOrderStatus || "IDLE";
+        if (pairLiveOpen) pairLiveOpen.textContent = Number.isFinite(activeOrderOpenPrice) ? Number(activeOrderOpenPrice).toFixed(6) : "--";
+        if (pairLiveClose) pairLiveClose.textContent = Number.isFinite(activeOrderClosePrice) ? Number(activeOrderClosePrice).toFixed(6) : "--";
+        if (!pairLiveLeft) return;
+        if (activeOrderStatus === "OPEN" && activeOrderCloseAtMs) {
+            const leftSec = Math.max(0, Math.floor((activeOrderCloseAtMs - Date.now()) / 1000));
+            pairLiveLeft.textContent = formatLeft(leftSec);
+        } else if (activeOrderStatus === "CLOSED") {
+            pairLiveLeft.textContent = "00:00";
+        } else {
+            pairLiveLeft.textContent = "--:--";
+        }
+    }
+
+    async function syncLifecycleFromPnl() {
+        if (!activeOrderPositionId || pairLifecycleFetchInFlight) return;
+        pairLifecycleFetchInFlight = true;
+        try {
+            const response = await fetch(`/optionPnL/${activeOrderPositionId}`, {
+                method: "GET",
+                headers: { "X-CSRFToken": getCookie("csrftoken") }
+            });
+            const body = await response.json();
+            if (!response.ok || !body || typeof body !== "object") return;
+            if (body.status === "CLOSED") {
+                activeOrderStatus = "CLOSED";
+                activeOrderClosePrice = Number(body.close_price);
+                activeOrderCloseAtMs = Date.now();
+                if (pairLiveBadge) pairLiveBadge.textContent = "Closed";
+            } else if (body.status === "OPEN") {
+                activeOrderStatus = "OPEN";
+                if (Number.isFinite(Number(body.strike_price))) activeOrderOpenPrice = Number(body.strike_price);
+                const sec = Number(body.countdown_seconds);
+                if (Number.isFinite(sec)) activeOrderCloseAtMs = Date.now() + (sec * 1000);
+                if (pairLiveBadge) pairLiveBadge.textContent = "Open";
+            }
+            setLifecycleView();
+        } catch {
+            // no-op
+        } finally {
+            pairLifecycleFetchInFlight = false;
+        }
+    }
+
+    async function refreshOrderPairCard() {
+        if (!pairLiveCard || endpoint.path !== "/optionOrder") return;
+        const pairInput = form.querySelector('[name="currency_pair"]');
+        const pair = (pairInput?.value || "").trim().toUpperCase();
+
+        if (!pair) {
+            pairLiveName.textContent = "--";
+            pairLivePrice.textContent = "--";
+            pairLiveHint.textContent = "Enter a 6-letter pair like AUDUSD.";
+            pairLiveTick.textContent = "No Tick";
+            pairLiveTick.style.color = "#64748b";
+            if (pairLiveBadge) pairLiveBadge.textContent = "Waiting";
+            if (pairLiveUpdated) pairLiveUpdated.textContent = "Updated --:--:--";
+            pairCardPrevPrice = null;
+            activeOrderStatus = "IDLE";
+            activeOrderPositionId = null;
+            activeOrderCloseAtMs = null;
+            activeOrderOpenPrice = null;
+            activeOrderClosePrice = null;
+            setLifecycleView();
+            return;
+        }
+
+        pairLiveName.textContent = pair;
+        try {
+            const response = await fetch("/currencyPrice", {
+                method: "GET",
+                headers: { "X-CSRFToken": getCookie("csrftoken") }
+            });
+            const body = await response.json();
+            if (!response.ok) throw new Error(body?.error || `HTTP ${response.status}`);
+            const pairMap = body?.pair_prices && typeof body.pair_prices === "object" ? body.pair_prices : {};
+            const px = resolvePairPrice(pair, pairMap);
+            if (!Number.isFinite(px)) {
+                pairLivePrice.textContent = "--";
+                pairLiveHint.textContent = "Pair not available in current feed.";
+                pairLiveTick.textContent = "No Tick";
+                pairLiveTick.style.color = "#64748b";
+                if (pairLiveBadge) pairLiveBadge.textContent = "Unavailable";
+                setLifecycleView();
+                return;
+            }
+            pairLivePrice.textContent = px.toFixed(6);
+            pairLiveHint.textContent = "Auto updates every 1 second.";
+            if (pairLiveBadge) {
+                if (activeOrderStatus === "OPEN") pairLiveBadge.textContent = "Open";
+                else if (activeOrderStatus === "CLOSED") pairLiveBadge.textContent = "Closed";
+                else pairLiveBadge.textContent = "Live";
+            }
+            if (pairLiveUpdated) {
+                const now = new Date();
+                pairLiveUpdated.textContent = `Updated ${now.toLocaleTimeString()}`;
+            }
+            setPairCardTick(px);
+            setLifecycleView();
+            if (activeOrderStatus === "OPEN" && activeOrderCloseAtMs && Date.now() >= activeOrderCloseAtMs) {
+                syncLifecycleFromPnl();
+            }
+        } catch (error) {
+            pairLiveHint.textContent = `Live error: ${error.message}`;
+            pairLiveTick.textContent = "No Tick";
+            pairLiveTick.style.color = "#64748b";
+            if (pairLiveBadge) pairLiveBadge.textContent = "Error";
+            setLifecycleView();
+        }
+    }
+
+    function setupOrderPairCard() {
+        if (!pairLiveCard || endpoint.path !== "/optionOrder") return;
+        const inlineSlot = document.getElementById("pair-live-inline-slot");
+        if (inlineSlot) inlineSlot.appendChild(pairLiveCard);
+        pairLiveCard.style.display = "grid";
+        const pairInput = form.querySelector('[name="currency_pair"]');
+        if (pairInput) {
+            pairInput.addEventListener("input", () => {
+                pairCardPrevPrice = null;
+                refreshOrderPairCard();
+            });
+            pairInput.addEventListener("change", () => {
+                pairCardPrevPrice = null;
+                refreshOrderPairCard();
+            });
+        }
+        refreshOrderPairCard();
+        if (pairCardTimer) clearInterval(pairCardTimer);
+        pairCardTimer = setInterval(refreshOrderPairCard, 1000);
+    }
+
+    function movePairCardToInput() {
+        const inlineSlot = document.getElementById("pair-live-inline-slot");
+        if (pairLiveCard && inlineSlot) inlineSlot.appendChild(pairLiveCard);
+    }
+
+    function movePairCardToResult() {
+        const resultSlot = document.getElementById("pair-live-result-slot");
+        if (pairLiveCard && resultSlot) resultSlot.appendChild(pairLiveCard);
     }
 
     function makeCard(key, value) {
@@ -496,6 +947,17 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
                 const opts = field.options.map((o) => `<option value="${o}">${o}</option>`).join("");
                 return `<label>${getDisplayLabel(field.name)}<select name="${field.name}" ${field.required ? "required" : ""}>${opts}</select></label>`;
             }
+            if (field.name === "currency_pair") {
+                return `
+                    <div class="pair-row">
+                        <label class="pair-input-wrap">
+                            ${getDisplayLabel(field.name)}
+                            <input name="${field.name}" type="${field.type}" ${field.step ? `step="${field.step}"` : ""} ${field.placeholder ? `placeholder="${field.placeholder}"` : ""} ${field.required ? "required" : ""} />
+                        </label>
+                        <div id="pair-live-inline-slot" class="pair-live-inline-slot"></div>
+                    </div>
+                `;
+            }
             return `<label>${getDisplayLabel(field.name)}<input name="${field.name}" type="${field.type}" ${field.step ? `step="${field.step}"` : ""} ${field.placeholder ? `placeholder="${field.placeholder}"` : ""} ${field.required ? "required" : ""} /></label>`;
         }).join("");
 
@@ -506,7 +968,169 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
         }
         setupExpiryDial();
     }
+    function tickClass(curr, prev) {
+        if (prev === undefined) return "tick-flat";
+        if (curr > prev) return "tick-up";
+        if (curr < prev) return "tick-down";
+        return "tick-flat";
+    }
 
+    function tickIcon(curr, prev) {
+        if (prev === undefined || curr === prev) return "->";
+        return curr > prev ? "^" : "v";
+    }
+
+    function saveLiveFavorites() {
+        localStorage.setItem(liveFavStoreKey, JSON.stringify(Array.from(liveFavorites)));
+    }
+
+    function renderFeedChips() {
+        const chipsEl = document.getElementById("feed-chips");
+        const filterEl = document.getElementById("feed-filter");
+        if (!chipsEl || !filterEl) return;
+        const pairs = Object.keys(liveLatestPrices).sort((a, b) => a.localeCompare(b)).slice(0, 18);
+        chipsEl.innerHTML = pairs.map((p) => `<button type="button" class="chip-btn" data-chip="${p}">${p}</button>`).join("");
+        chipsEl.querySelectorAll("[data-chip]").forEach((el) => {
+            el.addEventListener("click", () => {
+                filterEl.value = el.getAttribute("data-chip") || "";
+                renderLiveList();
+            });
+        });
+    }
+
+    function renderLiveList() {
+        const filterEl = document.getElementById("feed-filter");
+        const sortEl = document.getElementById("feed-sort");
+        const favOnlyEl = document.getElementById("feed-favonly");
+        const listEl = document.getElementById("feed-list");
+        if (!filterEl || !sortEl || !favOnlyEl || !listEl) return;
+
+        const filter = (filterEl.value || "").trim().toUpperCase();
+        const sortMode = sortEl.value;
+        const favOnly = favOnlyEl.checked;
+        let entries = Object.entries(liveLatestPrices)
+            .filter(([pair]) => pair.includes(filter))
+            .filter(([pair]) => !favOnly || liveFavorites.has(pair))
+            .map(([pair, value]) => {
+                const curr = Number(value);
+                const prev = Number(livePrevPrices[pair]);
+                const delta = Number.isFinite(curr) && Number.isFinite(prev) ? curr - prev : 0;
+                const pct = Number.isFinite(prev) && prev !== 0 ? (delta / prev) * 100 : 0;
+                return { pair, value, curr, prev, pct };
+            });
+
+        if (sortMode === "movers_up") entries.sort((a, b) => b.pct - a.pct);
+        else if (sortMode === "movers_down") entries.sort((a, b) => a.pct - b.pct);
+        else entries.sort((a, b) => a.pair.localeCompare(b.pair));
+
+        if (!entries.length) {
+            listEl.innerHTML = '<div class="feed-empty">No currency pairs match your filter.</div>';
+            return;
+        }
+
+        listEl.innerHTML = entries.map((item) => {
+            const { pair, value, curr, prev, pct } = item;
+            const klass = tickClass(curr, prev);
+            const icon = tickIcon(curr, prev);
+            const favClass = liveFavorites.has(pair) ? "active" : "";
+            const pctText = Number.isFinite(pct) ? `${pct >= 0 ? "+" : ""}${pct.toFixed(3)}%` : "0.000%";
+            return `
+                <div class="feed-row" data-pair="${pair}">
+                    <div class="feed-top">
+                        <div class="feed-pair">${pair}</div>
+                        <button type="button" class="feed-fav ${favClass}" data-fav="${pair}">${liveFavorites.has(pair) ? "Fav" : "Add"}</button>
+                    </div>
+                    <div class="feed-meta">
+                        <div class="feed-price">${Number.isFinite(curr) ? curr.toFixed(6) : value}</div>
+                        <div class="feed-tick ${klass}">${icon}</div>
+                        <div class="feed-tick ${klass}">${pctText}</div>
+                    </div>
+                </div>
+            `;
+        }).join("");
+
+        listEl.querySelectorAll("[data-fav]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const pair = btn.getAttribute("data-fav");
+                if (!pair) return;
+                if (liveFavorites.has(pair)) liveFavorites.delete(pair);
+                else liveFavorites.add(pair);
+                saveLiveFavorites();
+                renderLiveList();
+            });
+        });
+    }
+
+    async function pullLiveFeed() {
+        try {
+            const response = await fetch("/currencyPrice", {
+                method: "GET",
+                headers: { "X-CSRFToken": getCookie("csrftoken") }
+            });
+            const body = await response.json();
+            if (!response.ok) throw new Error(body?.error || `HTTP ${response.status}`);
+            const map = body?.pair_prices && typeof body.pair_prices === "object" ? body.pair_prices : {};
+            livePrevPrices = { ...liveLatestPrices };
+            liveLatestPrices = map;
+            Object.entries(liveLatestPrices).forEach(([pair, raw]) => {
+                const val = Number(raw);
+                if (!Number.isFinite(val)) return;
+                const arr = liveHistory[pair] || [];
+                arr.push(val);
+                if (arr.length > liveMaxHistory) arr.shift();
+                liveHistory[pair] = arr;
+            });
+            const chipsEl = document.getElementById("feed-chips");
+            if (chipsEl && !chipsEl.dataset.ready) {
+                renderFeedChips();
+                chipsEl.dataset.ready = "1";
+            }
+            renderLiveList();
+        } catch (error) {
+            const listEl = document.getElementById("feed-list");
+            if (listEl) listEl.innerHTML = `<div class="feed-empty">Live feed error: ${error.message}</div>`;
+        }
+    }
+
+    function startLiveFeed() {
+        stopLiveFeed();
+        pullLiveFeed();
+        const speedEl = document.getElementById("feed-speed");
+        const toggleEl = document.getElementById("feed-toggle");
+        const ms = Number(speedEl ? speedEl.value : 1000) || 1000;
+        liveFeedTimer = setInterval(pullLiveFeed, ms);
+        if (toggleEl) toggleEl.textContent = "Stop Live";
+    }
+
+    function stopLiveFeed() {
+        if (liveFeedTimer) clearInterval(liveFeedTimer);
+        liveFeedTimer = null;
+        const toggleEl = document.getElementById("feed-toggle");
+        if (toggleEl) toggleEl.textContent = "Start Live";
+    }
+
+    function setupLiveFeedIfNeeded() {
+        if (endpoint.path !== "/currencyPrice") return;
+        const shell = document.getElementById("live-feed-shell");
+        const filterEl = document.getElementById("feed-filter");
+        const sortEl = document.getElementById("feed-sort");
+        const speedEl = document.getElementById("feed-speed");
+        const favOnlyEl = document.getElementById("feed-favonly");
+        const toggleEl = document.getElementById("feed-toggle");
+        if (!shell || !filterEl || !sortEl || !speedEl || !favOnlyEl || !toggleEl) return;
+        shell.style.display = "block";
+        try {
+            liveFavorites = new Set(JSON.parse(localStorage.getItem(liveFavStoreKey) || "[]"));
+        } catch {
+            liveFavorites = new Set();
+        }
+        filterEl.addEventListener("input", renderLiveList);
+        sortEl.addEventListener("change", renderLiveList);
+        favOnlyEl.addEventListener("change", renderLiveList);
+        speedEl.addEventListener("change", () => { if (liveFeedTimer) startLiveFeed(); });
+        toggleEl.addEventListener("click", () => { if (liveFeedTimer) stopLiveFeed(); else startLiveFeed(); });
+        startLiveFeed();
+    }
     function formatSecsDetailed(sec) {
         const s = Math.max(0, Number(sec) || 0);
         const mm = String(Math.floor(s / 60)).padStart(2, "0");
@@ -624,6 +1248,13 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
         endpoint.fields.forEach((field) => setField(field.name, ""));
         errorBox.textContent = "";
         setCards(inputCards, inputEmpty, []);
+        movePairCardToInput();
+        activeOrderStatus = "IDLE";
+        activeOrderPositionId = null;
+        activeOrderCloseAtMs = null;
+        activeOrderOpenPrice = null;
+        activeOrderClosePrice = null;
+        setLifecycleView();
     }
 
     function showBadge(success, label) {
@@ -696,6 +1327,13 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
             showBadge(parsed.success, parsed.success ? "Completed" : "Needs Attention");
             setCards(summaryCards, summaryEmpty, parsed.summary);
             setCards(dataCards, dataEmpty, parsed.detail);
+            if (body && typeof body === "object" && body.status === "CLOSED") {
+                activeOrderStatus = "CLOSED";
+                activeOrderClosePrice = Number(body.close_price);
+                activeOrderCloseAtMs = Date.now();
+                if (pairLiveBadge) pairLiveBadge.textContent = "Closed";
+                setLifecycleView();
+            }
             watchWrap.style.display = "none";
             stopWatch();
         } catch (error) {
@@ -770,6 +1408,18 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
                 setCards(dataCards, dataEmpty, parsed.detail);
             }
 
+            if (endpoint.path === "/optionOrder" && parsed.success && body && typeof body === "object") {
+                movePairCardToResult();
+                const sec = Number(body.countdown_seconds ?? body.auto_close_seconds);
+                activeOrderPositionId = body.position_id || activeOrderPositionId;
+                activeOrderOpenPrice = Number(body.strike_price ?? body.spot_price);
+                activeOrderClosePrice = null;
+                activeOrderStatus = "OPEN";
+                activeOrderCloseAtMs = Number.isFinite(sec) ? Date.now() + (sec * 1000) : null;
+                if (pairLiveBadge) pairLiveBadge.textContent = "Open";
+                setLifecycleView();
+            }
+
             const countdown = (body && body.countdown_seconds !== undefined) ? body.countdown_seconds : null;
             const positionId = body && body.position_id ? body.position_id : null;
             if (countdown !== null) {
@@ -800,9 +1450,18 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
     });
 
     renderForm();
+    setupOrderPairCard();
+    setupLiveFeedIfNeeded();
+    if (endpoint.path === "/currencyPrice") {
+        const leftStack = document.querySelector(".left-stack");
+        const resultPanel = document.querySelector(".result-panel");
+        if (leftStack) leftStack.style.display = "none";
+        if (resultPanel) resultPanel.style.gridColumn = "1 / -1";
+    }
     updateResultPanelHeight();
     window.addEventListener("resize", updateResultPanelHeight);
     window.addEventListener("scroll", updateResultPanelHeight, { passive: true });
 </script>
 {% endblock %}
+
 

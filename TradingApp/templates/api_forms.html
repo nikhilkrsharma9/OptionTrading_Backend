@@ -11,6 +11,16 @@
     gap: 14px;
 }
 
+.top-note {
+    grid-column: 1 / -1;
+    background: linear-gradient(90deg, #eef2ff, #ecfeff, #f0fdf4);
+    border: 1px solid #c7d2fe;
+    border-radius: 12px;
+    padding: 10px 12px;
+    color: #0f172a;
+    font-size: 0.82rem;
+}
+
 .section {
     background: var(--crm-panel);
     border: 1px solid var(--crm-line);
@@ -22,7 +32,7 @@
 .section-head {
     margin: 0;
     padding: 12px 14px;
-    background: linear-gradient(90deg, #ecfeff, #f0f9ff);
+    background: linear-gradient(90deg, #e0f2fe, #ede9fe, #fce7f3);
     border-bottom: 1px solid var(--crm-line);
     font-size: 0.95rem;
 }
@@ -40,15 +50,30 @@
 
 .meta {
     margin: 2px 0 8px;
-    color: var(--crm-muted);
-    font-size: 0.8rem;
+    color: #475569;
+    font-size: 0.84rem;
+    font-weight: 600;
     word-break: break-all;
 }
+
+.method-pill {
+    display: inline-block;
+    border-radius: 999px;
+    color: #fff;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    padding: 2px 8px;
+    margin-right: 6px;
+}
+
+.method-get { background: #0369a1; }
+.method-post { background: #7c3aed; }
 
 form { display: grid; gap: 6px; }
 .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 
-label { display: grid; gap: 3px; font-size: 0.82rem; color: #243041; }
+label { display: grid; gap: 4px; font-size: 0.9rem; color: #1f2937; font-weight: 600; }
 
 input, select, button {
     border: 1px solid #c6d3e6;
@@ -72,6 +97,149 @@ button {
     margin-top: 2px;
 }
 
+.status-line {
+    margin: 6px 0 0;
+    min-height: 1.2em;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.status-idle { color: #64748b; }
+.status-ok { color: #166534; }
+.status-bad { color: #be123c; }
+
+.feed-tools {
+    display: grid;
+    grid-template-columns: 1fr 120px 120px;
+    gap: 6px;
+    margin-top: 6px;
+}
+
+.feed-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+}
+
+.chip-btn {
+    width: auto;
+    border: 1px solid #c4b5fd;
+    background: linear-gradient(90deg, #eef2ff, #f5f3ff);
+    color: #5b21b6;
+    border-radius: 999px;
+    padding: 4px 8px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.feed-list {
+    margin-top: 8px;
+    border: 1px solid #c7d2fe;
+    border-radius: 10px;
+    background: linear-gradient(180deg, #f8fafc, #eef2ff);
+    max-height: 620px;
+    overflow: auto;
+    padding: 4px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 4px;
+}
+
+.feed-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 3px;
+    align-items: start;
+    padding: 4px 5px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    background: linear-gradient(180deg, #ffffff, #f8fafc);
+}
+
+.feed-top {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px;
+    align-items: center;
+}
+
+.feed-meta {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 5px;
+    align-items: center;
+}
+
+.feed-pair {
+    font-weight: 800;
+    color: #312e81;
+    letter-spacing: 0.2px;
+    font-size: 0.94rem;
+}
+
+.feed-price {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    color: #0f172a;
+    font-weight: 700;
+    border-radius: 4px;
+    padding: 1px 3px;
+    transition: background 0.35s ease;
+    font-size: 1.02rem;
+    line-height: 1.35;
+}
+
+.feed-tick {
+    text-align: right;
+    font-weight: 800;
+    font-size: 0.9rem;
+}
+
+.feed-fav {
+    width: auto;
+    border: 1px solid #fbcfe8;
+    background: #fdf2f8;
+    color: #9d174d;
+    border-radius: 999px;
+    padding: 1px 8px;
+    font-size: 0.7rem;
+    cursor: pointer;
+}
+
+.feed-fav.active {
+    background: #fef3c7;
+    border-color: #f59e0b;
+    color: #92400e;
+}
+
+.tick-up { color: #16a34a; }
+.tick-down { color: #dc2626; }
+.tick-flat { color: #64748b; }
+
+.feed-empty {
+    padding: 10px;
+    color: #64748b;
+    font-size: 0.8rem;
+}
+
+.trade-preview {
+    border: 1px dashed #bfdbfe;
+    background: #f8fbff;
+    border-radius: 8px;
+    padding: 8px;
+    font-size: 0.79rem;
+    color: #0f172a;
+}
+
+.trade-preview strong {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    color: #334155;
+    letter-spacing: 0.2px;
+}
+
 .err {
     margin: 6px 0 0;
     color: #be123c;
@@ -93,6 +261,8 @@ pre {
 
 @media (max-width: 640px) {
     .row-2 { grid-template-columns: 1fr; }
+    .feed-list { grid-template-columns: 1fr; max-height: 380px; }
+    .feed-tools { grid-template-columns: 1fr; }
 }
 {% endblock %}
 
@@ -213,6 +383,12 @@ pre {
 
     const root = document.getElementById("forms-root");
 
+    function toLabel(name) {
+        return name
+            .replace(/_/g, " ")
+            .replace(/\b\w/g, (m) => m.toUpperCase());
+    }
+
     function getCookie(name) {
         const cookieValue = document.cookie
             .split(";")
@@ -242,12 +418,225 @@ pre {
     function fieldHtml(field) {
         if (field.type === "select") {
             const options = field.options.map((o) => `<option value="${o}">${o}</option>`).join("");
-            return `<label>${field.name}<select name="${field.name}" ${field.required ? "required" : ""}>${options}</select></label>`;
+            return `<label>${toLabel(field.name)}<select name="${field.name}" ${field.required ? "required" : ""}>${options}</select></label>`;
         }
-        return `<label>${field.name}<input name="${field.name}" type="${field.type}" ${field.step ? `step="${field.step}"` : ""} ${field.placeholder ? `placeholder="${field.placeholder}"` : ""} ${field.required ? "required" : ""} /></label>`;
+        return `<label>${toLabel(field.name)}<input name="${field.name}" type="${field.type}" ${field.step ? `step="${field.step}"` : ""} ${field.placeholder ? `placeholder="${field.placeholder}"` : ""} ${field.required ? "required" : ""} /></label>`;
+    }
+
+    function normalizePairPayload(json) {
+        if (!json || typeof json !== "object") return {};
+        if (json.pair_prices && typeof json.pair_prices === "object") return json.pair_prices;
+        if (json.body && json.body.pair_prices && typeof json.body.pair_prices === "object") return json.body.pair_prices;
+        return {};
+    }
+
+    function getDirectionText(side, option) {
+        if (side === "BUY" && option === "CALL") return "Win if close price is above strike price.";
+        if (side === "BUY" && option === "PUT") return "Win if close price is below strike price.";
+        if (side === "SELL" && option === "CALL") return "Opposite of BUY CALL (effective bearish side).";
+        if (side === "SELL" && option === "PUT") return "Opposite of BUY PUT (effective bullish side).";
+        return "Select trade side and option type.";
+    }
+
+    function attachTradePreview(form, previewEl) {
+        const sideEl = form.querySelector('[name="trade_side"]');
+        const optionEl = form.querySelector('[name="option_type"]');
+        if (!sideEl || !optionEl || !previewEl) return;
+
+        function renderPreview() {
+            const side = sideEl.value || "BUY";
+            const option = optionEl.value || "CALL";
+            previewEl.innerHTML = `<strong>Direction Preview</strong><div>${side} ${option}: ${getDirectionText(side, option)}</div>`;
+        }
+
+        sideEl.addEventListener("change", renderPreview);
+        optionEl.addEventListener("change", renderPreview);
+        renderPreview();
+    }
+
+    function createLiveFeedController(card, idx, endpointPath) {
+        const filterEl = card.querySelector(`#feed-filter-${idx}`);
+        const sortEl = card.querySelector(`#feed-sort-${idx}`);
+        const speedEl = card.querySelector(`#feed-speed-${idx}`);
+        const toggleEl = card.querySelector(`#feed-toggle-${idx}`);
+        const favOnlyEl = card.querySelector(`#feed-favonly-${idx}`);
+        const chipsEl = card.querySelector(`#feed-chips-${idx}`);
+        const listEl = card.querySelector(`#feed-list-${idx}`);
+        const statusEl = card.querySelector(`#status-${idx}`);
+        if (!filterEl || !sortEl || !speedEl || !toggleEl || !favOnlyEl || !chipsEl || !listEl || !statusEl) return;
+
+        let timer = null;
+        let previousPrices = {};
+        let latestPairs = {};
+        const pairHistory = {};
+        const maxHistory = 24;
+        const favStoreKey = "fx_feed_favorites";
+        let favorites = new Set();
+
+        try {
+            favorites = new Set(JSON.parse(localStorage.getItem(favStoreKey) || "[]"));
+        } catch {
+            favorites = new Set();
+        }
+
+        function saveFavorites() {
+            localStorage.setItem(favStoreKey, JSON.stringify(Array.from(favorites)));
+        }
+
+        function tickClass(curr, prev) {
+            if (prev === undefined) return "tick-flat";
+            if (curr > prev) return "tick-up";
+            if (curr < prev) return "tick-down";
+            return "tick-flat";
+        }
+
+        function tickIcon(curr, prev) {
+            if (prev === undefined || curr === prev) return "->";
+            return curr > prev ? "^" : "v";
+        }
+
+        function quickChips() {
+            const pairs = Object.keys(latestPairs).sort((a, b) => a.localeCompare(b)).slice(0, 18);
+            chipsEl.innerHTML = pairs.map((p) => `<button type="button" class="chip-btn" data-chip="${p}">${p}</button>`).join("");
+            chipsEl.querySelectorAll("[data-chip]").forEach((el) => {
+                el.addEventListener("click", () => {
+                    filterEl.value = el.getAttribute("data-chip") || "";
+                    renderList();
+                });
+            });
+        }
+
+        function renderList() {
+            const filter = (filterEl.value || "").trim().toUpperCase();
+            const sortMode = sortEl.value;
+            const favOnly = favOnlyEl.checked;
+            let entries = Object.entries(latestPairs)
+                .filter(([pair]) => pair.includes(filter))
+                .filter(([pair]) => !favOnly || favorites.has(pair));
+
+            entries = entries.map(([pair, value]) => {
+                const curr = Number(value);
+                const prev = Number(previousPrices[pair]);
+                const delta = Number.isFinite(curr) && Number.isFinite(prev) ? curr - prev : 0;
+                const pct = Number.isFinite(prev) && prev !== 0 ? (delta / prev) * 100 : 0;
+                return { pair, value, curr, prev, delta, pct };
+            });
+
+            if (sortMode === "movers_up") entries.sort((a, b) => b.pct - a.pct);
+            else if (sortMode === "movers_down") entries.sort((a, b) => a.pct - b.pct);
+            else entries.sort((a, b) => a.pair.localeCompare(b.pair));
+
+            if (!entries.length) {
+                listEl.innerHTML = '<div class="feed-empty">No currency pairs match your filter.</div>';
+                return;
+            }
+
+            listEl.innerHTML = entries.map((item) => {
+                const { pair, value, curr, prev, pct } = item;
+                const klass = tickClass(curr, prev);
+                const icon = tickIcon(curr, prev);
+                const favClass = favorites.has(pair) ? "active" : "";
+                const pctText = Number.isFinite(pct) ? `${pct >= 0 ? "+" : ""}${pct.toFixed(3)}%` : "0.000%";
+                return `
+                    <div class="feed-row" data-pair="${pair}">
+                        <div class="feed-top">
+                            <div class="feed-pair">${pair}</div>
+                            <button type="button" class="feed-fav ${favClass}" data-fav="${pair}">${favorites.has(pair) ? "Fav" : "Add"}</button>
+                        </div>
+                    <div class="feed-meta">
+                            <div class="feed-price">${Number.isFinite(curr) ? curr.toFixed(6) : value}</div>
+                            <div class="feed-tick ${klass}">${icon}</div>
+                            <div class="feed-tick ${klass}">${pctText}</div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            listEl.querySelectorAll("[data-fav]").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    const pair = btn.getAttribute("data-fav");
+                    if (!pair) return;
+                    if (favorites.has(pair)) favorites.delete(pair);
+                    else favorites.add(pair);
+                    saveFavorites();
+                    renderList();
+                });
+            });
+        }
+
+        async function pullFeed() {
+            try {
+                const response = await fetch(endpointPath, {
+                    method: "GET",
+                    headers: { "X-CSRFToken": getCookie("csrftoken") }
+                });
+                const body = await response.json();
+                if (!response.ok) throw new Error(body?.error || `HTTP ${response.status}`);
+
+                const pairMap = normalizePairPayload(body);
+                previousPrices = { ...latestPairs };
+                latestPairs = pairMap;
+                Object.entries(latestPairs).forEach(([pair, raw]) => {
+                    const val = Number(raw);
+                    if (!Number.isFinite(val)) return;
+                    const arr = pairHistory[pair] || [];
+                    arr.push(val);
+                    if (arr.length > maxHistory) arr.shift();
+                    pairHistory[pair] = arr;
+                });
+                if (!chipsEl.dataset.ready) {
+                    quickChips();
+                    chipsEl.dataset.ready = "1";
+                }
+                renderList();
+
+                statusEl.textContent = `Live feed OK (${Object.keys(latestPairs).length} pairs)`;
+                statusEl.className = "status-line status-ok";
+            } catch (error) {
+                statusEl.textContent = `Live feed error: ${error.message}`;
+                statusEl.className = "status-line status-bad";
+            }
+        }
+
+        function start() {
+            stop();
+            pullFeed();
+            const ms = Number(speedEl.value) || 1000;
+            timer = setInterval(pullFeed, ms);
+            toggleEl.textContent = "Stop Live";
+        }
+
+        function stop() {
+            if (timer) clearInterval(timer);
+            timer = null;
+            toggleEl.textContent = "Start Live";
+        }
+
+        toggleEl.addEventListener("click", () => {
+            if (timer) {
+                stop();
+                statusEl.textContent = "Live feed stopped";
+                statusEl.className = "status-line status-idle";
+            } else {
+                start();
+            }
+        });
+        speedEl.addEventListener("change", () => {
+            if (timer) start();
+        });
+        filterEl.addEventListener("input", renderList);
+        sortEl.addEventListener("change", renderList);
+        favOnlyEl.addEventListener("change", renderList);
+
+        start();
     }
 
     let globalIndex = 0;
+
+    const note = document.createElement("article");
+    note.className = "top-note";
+    note.innerHTML = "<strong>Trading Hint:</strong> BUY follows selected direction. SELL takes the opposite side direction at settlement.";
+    root.appendChild(note);
 
     sections.forEach((section) => {
         const shell = document.createElement("section");
@@ -266,15 +655,41 @@ pre {
                 ? `<div class="${twoCol}">${ep.fields.map(fieldHtml).join("")}</div>`
                 : "";
 
-            card.innerHTML = `
-                <h3>${ep.title}</h3>
-                <p class="meta"><strong>${ep.method}</strong> ${ep.path}</p>
+            const hasDirectionInputs = ep.fields.some((f) => f.name === "trade_side") && ep.fields.some((f) => f.name === "option_type");
+            const methodClass = ep.method === "POST" ? "method-post" : "method-get";
+            const isFeedEndpoint = ep.path === "/currencyPrice";
+            const formBlock = isFeedEndpoint ? "" : `
                 <form id="form-${idx}">
                     ${fieldsMarkup}
-                    <button type="submit">Run</button>
+                    ${hasDirectionInputs ? `<div class="trade-preview" id="preview-${idx}"></div>` : ""}
+                    <button type="submit">Run ${ep.method}</button>
                 </form>
-                <p class="err" id="err-${idx}"></p>
-                <pre id="res-${idx}">No response yet.</pre>
+            `;
+            card.innerHTML = `
+                <h3>${ep.title}</h3>
+                <p class="meta"><span class="method-pill ${methodClass}">${ep.method}</span>${ep.path}</p>
+                ${formBlock}
+                ${isFeedEndpoint ? `
+                <div class="feed-tools">
+                    <input id="feed-filter-${idx}" type="text" placeholder="Filter pair (e.g. USD, INR)" />
+                    <select id="feed-sort-${idx}">
+                        <option value="alphabet">A-Z</option>
+                        <option value="movers_up">Top Movers Up</option>
+                        <option value="movers_down">Top Movers Down</option>
+                    </select>
+                    <select id="feed-speed-${idx}">
+                        <option value="1000" selected>1s</option>
+                        <option value="2000">2s</option>
+                        <option value="5000">5s</option>
+                    </select>
+                    <button type="button" id="feed-toggle-${idx}">Stop Live</button>
+                </div>
+                <label><input id="feed-favonly-${idx}" type="checkbox" /> Favorites only</label>
+                <div class="feed-chips" id="feed-chips-${idx}"></div>
+                <div class="feed-list" id="feed-list-${idx}"><div class="feed-empty">Loading feed...</div></div>
+                ` : ""}
+                <p class="status-line status-idle" id="status-${idx}">Idle</p>
+                ${isFeedEndpoint ? "" : `<p class="err" id="err-${idx}"></p><pre id="res-${idx}">No response yet.</pre>`}
             `;
 
             inner.appendChild(card);
@@ -282,11 +697,18 @@ pre {
             const form = card.querySelector(`#form-${idx}`);
             const err = card.querySelector(`#err-${idx}`);
             const res = card.querySelector(`#res-${idx}`);
+            const status = card.querySelector(`#status-${idx}`);
+            const preview = card.querySelector(`#preview-${idx}`);
+            if (form) attachTradePreview(form, preview);
+            if (isFeedEndpoint) createLiveFeedController(card, idx, ep.path);
 
+            if (!form) return;
             form.addEventListener("submit", async (e) => {
                 e.preventDefault();
                 err.textContent = "";
                 res.textContent = "Loading...";
+                status.textContent = "Running...";
+                status.className = "status-line status-idle";
 
                 const values = collectValues(form, ep.fields);
                 const url = buildUrl(ep.path, values);
@@ -322,9 +744,13 @@ pre {
                         status: response.status,
                         body
                     }, null, 2);
+                    status.textContent = response.ok ? `Success (${response.status})` : `Failed (${response.status})`;
+                    status.className = response.ok ? "status-line status-ok" : "status-line status-bad";
                 } catch (error) {
                     err.textContent = error.message;
                     res.textContent = "Request failed.";
+                    status.textContent = "Request failed";
+                    status.className = "status-line status-bad";
                 }
             });
         });
