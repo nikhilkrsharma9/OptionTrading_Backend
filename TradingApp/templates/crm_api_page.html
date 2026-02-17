@@ -37,7 +37,11 @@
     background: #f8fafc;
 }
 
-.body { padding: 10px; display: grid; gap: 8px; }
+.body {
+    padding: 10px;
+    display: grid;
+    gap: 8px;
+}
 .hint {
     margin: 0;
     color: var(--crm-muted);
@@ -48,8 +52,14 @@
     padding: 8px;
 }
 
-form { display: grid; gap: 7px; }
+form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+}
+form > * { grid-column: 1 / -1; }
 label { display: grid; gap: 3px; font-size: 0.82rem; }
+.half-box { grid-column: span 1; }
 input, select, button {
     width: 100%;
     border: 1px solid #c8d5e6;
@@ -72,9 +82,9 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
     border: 1px solid #d0dae6;
     border-radius: 10px;
     background: #ffffff;
-    padding: 7px 8px;
+    padding: 8px;
     display: grid;
-    gap: 4px;
+    gap: 6px;
     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
 }
 
@@ -90,47 +100,56 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
 .pair-live-badge {
     border-radius: 999px;
     border: 1px solid #cbd5e1;
-    padding: 1px 6px;
-    font-size: 0.64rem;
+    padding: 1px 7px;
+    font-size: 0.63rem;
     color: #334155;
     background: #f8fafc;
 }
 
+.pair-live-main {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 8px;
+}
+
 .pair-live-pair {
-    font-size: 0.9rem;
+    font-size: 0.86rem;
     font-weight: 800;
-    letter-spacing: 0.4px;
+    letter-spacing: 0.2px;
     color: #0f172a;
 }
 
 .pair-live-price {
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
-    font-size: 1rem;
+    font-size: 0.94rem;
     font-weight: 800;
     color: #0f172a;
 }
 
 .pair-live-sub {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    font-size: 0.76rem;
+    white-space: nowrap;
 }
 
 .pair-live-updated {
-    font-size: 0.66rem;
+    font-size: 0.64rem;
     color: #64748b;
 }
 
 .pair-live-hint {
-    font-size: 0.68rem;
+    font-size: 0.7rem;
     color: #64748b;
 }
 
 .pair-live-metrics {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 4px 8px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
 }
 
 .pair-live-metric {
@@ -138,31 +157,34 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
     border-radius: 8px;
     background: #f8fafc;
     padding: 4px 6px;
+    min-width: 0;
 }
 
 .pair-live-metric strong {
     display: block;
-    font-size: 0.62rem;
+    font-size: 0.57rem;
     text-transform: uppercase;
     color: #64748b;
 }
 
 .pair-live-metric span {
     display: block;
-    font-size: 0.78rem;
+    font-size: 0.75rem;
     font-weight: 700;
     color: #0f172a;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .pair-input-wrap input[name="currency_pair"] {
-    width: 170px;
+    width: 100%;
     max-width: 100%;
 }
 
 .pair-row {
     display: grid;
-    grid-template-columns: 1fr 210px;
-    gap: 8px;
+    grid-template-columns: 1fr;
+    gap: 6px;
     align-items: start;
 }
 
@@ -315,6 +337,10 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
     color: #0f172a;
     font-weight: 700;
 }
+.payout-preview {
+    font-size: 0.74rem;
+    color: var(--crm-muted);
+}
 
 .dial-manual-wrap {
     display: grid;
@@ -442,10 +468,14 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
 }
 
 @media (max-width: 760px) {
+    form { grid-template-columns: 1fr; }
     .ledger-row { grid-template-columns: 1fr; }
     .feed-list { grid-template-columns: 1fr; max-height: 360px; }
     .feed-tools { grid-template-columns: 1fr; }
     .pair-row { grid-template-columns: 1fr; }
+    .pair-live-main { align-items: flex-start; }
+    .pair-live-sub { align-items: flex-start; }
+    .pair-live-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 {% endblock %}
 
@@ -471,11 +501,15 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
                         <span>Live Pair Price</span>
                         <span class="pair-live-badge" id="pair-live-badge">Watching</span>
                     </div>
-                    <div class="pair-live-pair" id="pair-live-name">--</div>
-                    <div class="pair-live-price" id="pair-live-price">--</div>
-                    <div class="pair-live-sub">
-                        <span id="pair-live-tick">No Tick</span>
-                        <span class="pair-live-updated" id="pair-live-updated">Updated --:--:--</span>
+                    <div class="pair-live-main">
+                        <div>
+                            <div class="pair-live-pair" id="pair-live-name">--</div>
+                            <div class="pair-live-price" id="pair-live-price">--</div>
+                        </div>
+                        <div class="pair-live-sub">
+                            <span id="pair-live-tick">No Tick</span>
+                            <span class="pair-live-updated" id="pair-live-updated">Updated --:--:--</span>
+                        </div>
                     </div>
                     <div class="pair-live-metrics">
                         <div class="pair-live-metric"><strong>Status</strong><span id="pair-live-status">IDLE</span></div>
@@ -945,7 +979,8 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
             }
             if (field.type === "select") {
                 const opts = field.options.map((o) => `<option value="${o}">${o}</option>`).join("");
-                return `<label>${getDisplayLabel(field.name)}<select name="${field.name}" ${field.required ? "required" : ""}>${opts}</select></label>`;
+                const halfClass = (field.name === "trade_side" || field.name === "option_type") ? "half-box" : "";
+                return `<label class="${halfClass}">${getDisplayLabel(field.name)}<select name="${field.name}" ${field.required ? "required" : ""}>${opts}</select></label>`;
             }
             if (field.name === "currency_pair") {
                 return `
@@ -958,6 +993,15 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
                     </div>
                 `;
             }
+            if (field.name === "payout_percent") {
+                return `
+                    <label>
+                        ${getDisplayLabel(field.name)}
+                        <input name="${field.name}" type="${field.type}" ${field.step ? `step="${field.step}"` : ""} ${field.placeholder ? `placeholder="${field.placeholder}"` : ""} ${field.required ? "required" : ""} />
+                        <div class="payout-preview" data-payout-preview>Equivalent: --</div>
+                    </label>
+                `;
+            }
             return `<label>${getDisplayLabel(field.name)}<input name="${field.name}" type="${field.type}" ${field.step ? `step="${field.step}"` : ""} ${field.placeholder ? `placeholder="${field.placeholder}"` : ""} ${field.required ? "required" : ""} /></label>`;
         }).join("");
 
@@ -967,6 +1011,7 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
             optionButtons.style.display = "grid";
         }
         setupExpiryDial();
+        setupPayoutPercentPreview();
     }
     function tickClass(curr, prev) {
         if (prev === undefined) return "tick-flat";
@@ -1222,7 +1267,44 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
 
     function setField(name, value) {
         const el = form.querySelector(`[name="${name}"]`);
-        if (el) el.value = value;
+        if (el) {
+            el.value = value;
+            if (name === "payout_percent") updatePayoutPercentPreview(value);
+            if (name === "auto_close_duration") {
+                const valueEl = form.querySelector('[data-dial-value="auto_close_duration"]');
+                const hourEl = form.querySelector('[data-dial-hour="auto_close_duration"]');
+                const minEl = form.querySelector('[data-dial-min="auto_close_duration"]');
+                const secEl = form.querySelector('[data-dial-sec="auto_close_duration"]');
+                const total = Math.max(10, parseInt(String(value || "").replace("s", ""), 10) || 10);
+                const hh = Math.floor(total / 3600) % 24;
+                const mm = Math.floor((total % 3600) / 60);
+                const ss = total % 60;
+                if (valueEl) valueEl.textContent = formatSecsDetailed(total);
+                if (hourEl) hourEl.value = String(hh).padStart(2, "0");
+                if (minEl) minEl.value = String(mm).padStart(2, "0");
+                if (secEl) secEl.value = String(ss).padStart(2, "0");
+                el.value = `${total}s`;
+            }
+        }
+    }
+
+    function updatePayoutPercentPreview(rawValue) {
+        const previewEl = form.querySelector("[data-payout-preview]");
+        if (!previewEl) return;
+        const value = Number(rawValue);
+        if (!Number.isFinite(value)) {
+            previewEl.textContent = "Equivalent: --";
+            return;
+        }
+        const percent = (value * 100).toFixed(2).replace(/\.00$/, "");
+        previewEl.textContent = `Equivalent: ${percent}%`;
+    }
+
+    function setupPayoutPercentPreview() {
+        const payoutEl = form.querySelector('[name="payout_percent"]');
+        if (!payoutEl) return;
+        payoutEl.addEventListener("input", (e) => updatePayoutPercentPreview(e.target.value));
+        updatePayoutPercentPreview(payoutEl.value);
     }
 
     function fillDemo() {
@@ -1235,7 +1317,7 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
             else if (field.name === "investment_amount") setField("investment_amount", "1000");
             else if (field.name === "payout_percent") setField("payout_percent", "0.8");
             
-            else if (field.name === "auto_close_duration") setField("auto_close_duration", "300s");
+            else if (field.name === "auto_close_duration") setField("auto_close_duration", "10s");
             else if (field.name === "spot_price") setField("spot_price", "86.123456");
             else if (field.name === "strike_price") setField("strike_price", "86.100000");
             else if (field.name === "days_to_expiry") setField("days_to_expiry", "7");
