@@ -575,6 +575,11 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
     background: #fef2f2;
     border: 1px solid #fca5a5;
 }
+.closed-result.refund {
+    color: #1d4ed8;
+    background: #eff6ff;
+    border: 1px solid #93c5fd;
+}
 .closed-toggle {
     width: 28px;
     height: 28px;
@@ -1668,7 +1673,7 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
                 ? `<span class="option-capsule ${option.toLowerCase()}">${option}</span>`
                 : option;
             const result = String(t.result || "").toUpperCase();
-            const resultClass = result === "WIN" ? "win" : "lose";
+            const resultClass = result === "WIN" ? "win" : (result === "REFUND" ? "refund" : "lose");
             const credit = Number(t.credited_amount || 0);
             const pnl = Number(t.realized_pnl || 0);
             const chargeRaw = Number(t.admin_charge_percent || 0);

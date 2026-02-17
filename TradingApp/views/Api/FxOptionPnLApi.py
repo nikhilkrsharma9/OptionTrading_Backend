@@ -65,7 +65,8 @@ class FxOptionPnLApi(APIView):
                         "result": position.result,
                         "credited_amount": (
                             (position.investment_amount * 2) * (1 - position.admin_charge_percent)
-                            if position.result == "WIN" else 0.0
+                            if position.result == "WIN"
+                            else (position.investment_amount * (1 - position.admin_charge_percent) if position.result == "REFUND" else 0.0)
                         ),
                         "realized_pnl": position.realized_pnl,
                         "closed_at": position.closed_at,

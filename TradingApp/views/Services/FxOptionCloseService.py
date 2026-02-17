@@ -59,6 +59,7 @@ class FxOptionCloseService:
 
         close_price = FxCurrencyService.get_pair_price(position.currency_pair)
         investment_amount = position.investment_amount
+        is_tie = round(close_price, 6) == round(position.strike_price, 6)
         win = FxOptionCloseService._is_win(
             position.option_type,
             close_price,
@@ -66,9 +67,15 @@ class FxOptionCloseService:
         )
         admin_charge_percent = position.admin_charge_percent
         gross_win_total = investment_amount * 2
-        admin_charge_amount = gross_win_total * admin_charge_percent
+        admin_charge_amount = 0.0
         premium_paid = investment_amount
-        if win:
+        if is_tie:
+            admin_charge_amount = investment_amount * admin_charge_percent
+            credit_amount = max(investment_amount - admin_charge_amount, 0.0)
+            realized_pnl = credit_amount - investment_amount
+            result = "REFUND"
+        elif win:
+            admin_charge_amount = gross_win_total * admin_charge_percent
             credit_amount = max(gross_win_total - admin_charge_amount, 0.0)
             realized_pnl = credit_amount - investment_amount
             result = "WIN"
@@ -91,7 +98,7 @@ class FxOptionCloseService:
             AccountLedgerService.credit(
                 user_id=position.user_id,
                 amount=credit_amount,
-                reason="FX_OPTION_PAYOUT",
+                reason="FX_OPTION_REFUND" if result == "REFUND" else "FX_OPTION_PAYOUT",
                 reference_id=position.id,
             )
 
@@ -108,7 +115,7 @@ class FxOptionCloseService:
                     "strike_price": position.strike_price,
                     "credited_amount": credit_amount,
                     "admin_charge_percent": admin_charge_percent,
-                    "admin_charge_amount": admin_charge_amount if win else 0.0,
+                    "admin_charge_amount": admin_charge_amount,
                     "status": "CLOSED",
                 }
             )
@@ -127,7 +134,7 @@ class FxOptionCloseService:
             "investment_amount": investment_amount,
             "premium_paid": premium_paid,
             "admin_charge_percent": admin_charge_percent,
-            "admin_charge_amount": admin_charge_amount if win else 0.0,
+            "admin_charge_amount": admin_charge_amount,
             "credited_amount": credit_amount,
             "realized_pnl": realized_pnl,
         }

@@ -5,6 +5,9 @@ from ..models import TradingUser
 
 """CALL wins if close > strike. PUT wins if close < strike."""
 
+# ===========================================================================
+#                               TEMPLATES Views
+# ===========================================================================
 API_PAGES = {
     "currency-price": {
         "title": "FX Spot Feed",
