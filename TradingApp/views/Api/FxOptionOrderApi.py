@@ -7,7 +7,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from ...models import AccountBalance, FxOptionPosition
-from ...serializers import FxOptionOrderResponseSerializer
+from ...serializers import FxBinaryTradeRequestSerializer, FxOptionOrderResponseSerializer
 from ..Services.FxCurrencyService import FxCurrencyService
 from ..Services.FxOderEngineService import FxOptionOrderEngineService
 from ..Services.FxOptionExpiryService import FxOptionExpiryService
@@ -20,25 +20,19 @@ class FxOptionOrderApi(APIView):
     def post(self, request):
         try:
             user_id = get_session_user_id(request)
-            currency_pair = request.data["currency_pair"]
-            trade_side = request.data.get("trade_side", "BUY").upper()
-            option_type = request.data["option_type"].upper()
-            investment_amount = float(request.data["investment_amount"])
-            requested_payout_percent = request.data.get("payout_percent")
+            input_serializer = FxBinaryTradeRequestSerializer(data=request.data)
+            input_serializer.is_valid(raise_exception=True)
+            payload_data = input_serializer.validated_data
+            currency_pair = payload_data["currency_pair"]
+            trade_side = payload_data["trade_side"]
+            option_type = payload_data["option_type"]
+            investment_amount = payload_data["investment_amount"]
+            requested_payout_percent = payload_data.get("payout_percent")
             expiry_duration, expiry_seconds = FxBinaryConfigService.resolve_expiry(
-                request.data.get("auto_close_duration")
-                or request.data.get("timer_duration")
-                or request.data.get("expiry_duration"),
+                payload_data.get("auto_close_duration")
+                or payload_data.get("timer_duration")
+                or payload_data.get("expiry_duration"),
             )
-            if trade_side not in ("BUY", "SELL"):
-                return Response({"error": "Invalid trade_side"}, status=400)
-            if option_type not in ("CALL", "PUT"):
-                return Response({"error": "Invalid option_type"}, status=400)
-            if investment_amount <= 0:
-                return Response(
-                    {"error": "investment_amount must be greater than 0"},
-                    status=status.HTTP_400_BAD_REQUEST,
-                )
             config = FxBinaryConfigService.get_asset_config(currency_pair)
             payout_percent = FxBinaryConfigService.resolve_payout_percent(
                 config, requested_payout_percent

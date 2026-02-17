@@ -62,3 +62,63 @@ class FxRiskCheckAllowedResponseSerializer(serializers.Serializer):
     potential_profit = serializers.FloatField()
     potential_credit = serializers.FloatField()
     potential_loss = serializers.FloatField()
+
+
+class LoginRequestSerializer(serializers.Serializer):
+    username = serializers.CharField(max_length=150, trim_whitespace=True)
+
+    def validate_username(self, value):
+        value = value.strip()
+        if not value:
+            raise serializers.ValidationError("This field may not be blank.")
+        return value
+
+
+class DepositRequestSerializer(serializers.Serializer):
+    amount = serializers.FloatField()
+
+    def validate_amount(self, value):
+        if value <= 0:
+            raise serializers.ValidationError("Amount must be greater than 0.")
+        return value
+
+
+class CreditRequestSerializer(DepositRequestSerializer):
+    reason = serializers.CharField(required=False, allow_blank=False, default="ADMIN_CREDIT")
+
+
+class FxOptionPriceRequestSerializer(serializers.Serializer):
+    investment_amount = serializers.FloatField()
+    payout_percent = serializers.FloatField()
+
+    def validate_investment_amount(self, value):
+        if value <= 0:
+            raise serializers.ValidationError("investment_amount must be greater than 0.")
+        return value
+
+    def validate_payout_percent(self, value):
+        if value <= 0:
+            raise serializers.ValidationError("payout_percent must be greater than 0.")
+        return value
+
+
+class FxBinaryTradeRequestSerializer(serializers.Serializer):
+    currency_pair = serializers.CharField(max_length=20)
+    trade_side = serializers.ChoiceField(choices=["BUY", "SELL"], required=False, default="BUY")
+    option_type = serializers.ChoiceField(choices=["CALL", "PUT"])
+    investment_amount = serializers.FloatField()
+    payout_percent = serializers.FloatField(required=False)
+    auto_close_duration = serializers.CharField(required=False, allow_blank=True)
+    timer_duration = serializers.CharField(required=False, allow_blank=True)
+    expiry_duration = serializers.CharField(required=False, allow_blank=True)
+
+    def validate_currency_pair(self, value):
+        value = value.strip().upper()
+        if not value:
+            raise serializers.ValidationError("currency_pair is required.")
+        return value
+
+    def validate_investment_amount(self, value):
+        if value <= 0:
+            raise serializers.ValidationError("investment_amount must be greater than 0.")
+        return value

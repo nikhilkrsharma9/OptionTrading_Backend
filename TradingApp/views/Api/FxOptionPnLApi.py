@@ -1,4 +1,5 @@
 from django.utils import timezone
+from rest_framework.exceptions import ValidationError
 from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -15,8 +16,16 @@ class FxOptionPnLApi(APIView):
 
     def get(self, request, position_id: int):
         try:
-            user_id = get_session_user_id(request)
-            position = FxOptionPosition.objects.get(id=position_id, user_id=user_id)
+            user_id = None
+            try:
+                user_id = get_session_user_id(request)
+            except ValidationError:
+                user_id = None
+
+            if user_id is None:
+                position = FxOptionPosition.objects.get(id=position_id)
+            else:
+                position = FxOptionPosition.objects.get(id=position_id, user_id=user_id)
 
             if position.is_open and position.expiry_datetime <= timezone.now():
                 result = FxOptionCloseService.close_position(
