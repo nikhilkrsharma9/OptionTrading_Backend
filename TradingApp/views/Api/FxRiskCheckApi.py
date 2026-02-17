@@ -16,7 +16,7 @@ from ._session_user import get_session_user_id
 
 
 class FxRiskEngineApi(APIView):
-    """Advisory risk check for fixed-time binary option BUY."""
+    """Advisory risk check for fixed-time binary option CALL/PUT."""
 
     def post(self, request):
         try:
@@ -25,10 +25,9 @@ class FxRiskEngineApi(APIView):
             input_serializer.is_valid(raise_exception=True)
             payload_data = input_serializer.validated_data
             currency_pair = payload_data["currency_pair"]
-            trade_side = payload_data["trade_side"]
             option_type = payload_data["option_type"]
             investment_amount = payload_data["investment_amount"]
-            requested_payout_percent = payload_data.get("payout_percent")
+            requested_admin_charge_percent = payload_data.get("admin_charge_percent")
             expiry_duration, expiry_seconds = FxBinaryConfigService.resolve_expiry(
                 payload_data.get("auto_close_duration")
                 or payload_data.get("timer_duration")
@@ -36,8 +35,8 @@ class FxRiskEngineApi(APIView):
             )
 
             config = FxBinaryConfigService.get_asset_config(currency_pair)
-            payout_percent = FxBinaryConfigService.resolve_payout_percent(
-                config, requested_payout_percent
+            admin_charge_percent = FxBinaryConfigService.resolve_admin_charge_percent(
+                config, requested_admin_charge_percent
             )
             spot_price = FxCurrencyService.get_pair_price(currency_pair)
             strike_price = round(spot_price, 6)
@@ -59,16 +58,11 @@ class FxRiskEngineApi(APIView):
                 is_open=True,
             )
             current_call_exposure = (
-                open_pair_positions.filter(option_type="CALL", trade_side="BUY").aggregate(sum=Sum("investment_amount"))["sum"] or 0
-            ) + (
-                open_pair_positions.filter(option_type="PUT", trade_side="SELL").aggregate(sum=Sum("investment_amount"))["sum"] or 0
+                open_pair_positions.filter(option_type="CALL").aggregate(sum=Sum("investment_amount"))["sum"] or 0
             )
             current_put_exposure = (
-                open_pair_positions.filter(option_type="PUT", trade_side="BUY").aggregate(sum=Sum("investment_amount"))["sum"] or 0
-            ) + (
-                open_pair_positions.filter(option_type="CALL", trade_side="SELL").aggregate(sum=Sum("investment_amount"))["sum"] or 0
+                open_pair_positions.filter(option_type="PUT").aggregate(sum=Sum("investment_amount"))["sum"] or 0
             )
-            effective_option_type = option_type if trade_side == "BUY" else ("PUT" if option_type == "CALL" else "CALL")
             max_allowed_loss = available_balance * 0.9
 
             if not FxOptionRiskEngineService.has_sufficient_balance(
@@ -86,21 +80,20 @@ class FxRiskEngineApi(APIView):
             if not FxOptionRiskEngineService.within_pair_imbalance_limit(
                 current_call_exposure=current_call_exposure,
                 current_put_exposure=current_put_exposure,
-                new_option_type=effective_option_type,
+                new_option_type=option_type,
                 new_investment_amount=investment_amount,
                 max_imbalance=config.max_pair_imbalance,
             ):
                 return Response({"allowed": False, "reason": "PAIR_IMBALANCE_EXCEEDED"}, status=200)
 
-            potential_profit = investment_amount * payout_percent
-            potential_credit = investment_amount + potential_profit
+            potential_credit = (investment_amount * 2) * (1 - admin_charge_percent)
+            potential_profit = potential_credit - investment_amount
             payload = {
                 "allowed": True,
-                "trade_side": trade_side,
                 "strike_price": strike_price,
                 "investment_amount": investment_amount,
                 "premium_paid": investment_amount,
-                "payout_percent": payout_percent,
+                "admin_charge_percent": admin_charge_percent,
                 "auto_close_duration": expiry_duration,
                 "auto_close_seconds": expiry_seconds,
                 "auto_close_datetime": expiry_datetime.isoformat() if hasattr(expiry_datetime, 'isoformat') else expiry_datetime,

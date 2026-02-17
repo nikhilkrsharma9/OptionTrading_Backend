@@ -13,24 +13,18 @@ class FxOptionCloseService:
     Fixed-time binary option close service.
 
     - CLOSES an OPEN position
-    - Uses direction-only settlement
-    - Timer-based settlement with direction-only logic
+    - Uses CALL/PUT direction-only settlement
+    - Timer-based settlement
     """
 
     @staticmethod
-    def _is_win(trade_side: str, option_type: str, close_price: float, strike_price: float) -> bool:
+    def _is_win(option_type: str, close_price: float, strike_price: float) -> bool:
         if option_type == "CALL":
-            buy_win = close_price > strike_price
+            return close_price > strike_price
         elif option_type == "PUT":
-            buy_win = close_price < strike_price
+            return close_price < strike_price
         else:
             raise Exception("Invalid option type")
-
-        if trade_side == "BUY":
-            return buy_win
-        if trade_side == "SELL":
-            return not buy_win and close_price != strike_price
-        raise Exception("Invalid trade side")
 
     @staticmethod
     @transaction.atomic
@@ -48,11 +42,10 @@ class FxOptionCloseService:
             .filter(
                 user_id=position.user_id,
                 currency_pair=position.currency_pair,
-                trade_side=position.trade_side,
                 option_type=position.option_type,
                 strike_price=position.strike_price,
                 investment_amount=position.investment_amount,
-                payout_percent=position.payout_percent,
+                admin_charge_percent=position.admin_charge_percent,
                 expiry_duration=position.expiry_duration,
                 expiry_seconds=position.expiry_seconds,
                 expiry_datetime=position.expiry_datetime,
@@ -67,16 +60,17 @@ class FxOptionCloseService:
         close_price = FxCurrencyService.get_pair_price(position.currency_pair)
         investment_amount = position.investment_amount
         win = FxOptionCloseService._is_win(
-            position.trade_side,
             position.option_type,
             close_price,
             position.strike_price,
         )
-        payout_profit = investment_amount * position.payout_percent
+        admin_charge_percent = position.admin_charge_percent
+        gross_win_total = investment_amount * 2
+        admin_charge_amount = gross_win_total * admin_charge_percent
         premium_paid = investment_amount
         if win:
-            credit_amount = investment_amount + payout_profit
-            realized_pnl = payout_profit
+            credit_amount = max(gross_win_total - admin_charge_amount, 0.0)
+            realized_pnl = credit_amount - investment_amount
             result = "WIN"
         else:
             credit_amount = 0.0
@@ -109,11 +103,12 @@ class FxOptionCloseService:
                     "position_id": position.id,
                     "user_id": position.user_id,
                     "currency_pair": position.currency_pair,
-                    "trade_side": position.trade_side,
                     "result": result,
                     "close_price": close_price,
                     "strike_price": position.strike_price,
                     "credited_amount": credit_amount,
+                    "admin_charge_percent": admin_charge_percent,
+                    "admin_charge_amount": admin_charge_amount if win else 0.0,
                     "status": "CLOSED",
                 }
             )
@@ -127,12 +122,12 @@ class FxOptionCloseService:
         return {
             "position_id": position.id,
             "status": "CLOSED",
-            "trade_side": position.trade_side,
             "result": result,
             "close_price": close_price,
             "investment_amount": investment_amount,
             "premium_paid": premium_paid,
-            "payout_percent": position.payout_percent,
+            "admin_charge_percent": admin_charge_percent,
+            "admin_charge_amount": admin_charge_amount if win else 0.0,
             "credited_amount": credit_amount,
             "realized_pnl": realized_pnl,
         }

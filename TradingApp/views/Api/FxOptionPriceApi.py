@@ -6,22 +6,26 @@ from ...serializers import FxOptionPriceRequestSerializer
 
 
 class FxOptionPriceApi(APIView):
-    """Simple fixed-payout calculator for binary options."""
+    """Simple settlement calculator for binary options."""
 
     def post(self, request):
         try:
             input_serializer = FxOptionPriceRequestSerializer(data=request.data)
             input_serializer.is_valid(raise_exception=True)
             investment_amount = input_serializer.validated_data["investment_amount"]
-            payout_percent = input_serializer.validated_data["payout_percent"]
+            admin_charge_percent = input_serializer.validated_data["admin_charge_percent"]
 
-            profit = investment_amount * payout_percent
-            credit_on_win = investment_amount + profit
+            gross_win_total = investment_amount * 2
+            admin_charge_amount = gross_win_total * admin_charge_percent
+            credit_on_win = max(gross_win_total - admin_charge_amount, 0.0)
+            profit = credit_on_win - investment_amount
 
             return Response(
                 {
                     "investment_amount": investment_amount,
-                    "payout_percent": payout_percent,
+                    "admin_charge_percent": admin_charge_percent,
+                    "gross_win_total": gross_win_total,
+                    "admin_charge_amount": admin_charge_amount,
                     "profit_on_win": profit,
                     "credit_on_win": credit_on_win,
                     "refund_on_lose": 0.0,

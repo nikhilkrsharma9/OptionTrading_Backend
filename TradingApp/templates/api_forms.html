@@ -74,6 +74,30 @@ form { display: grid; gap: 6px; }
 .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 
 label { display: grid; gap: 4px; font-size: 0.9rem; color: #1f2937; font-weight: 600; }
+.pair-input-wrap { position: relative; }
+.pair-suggest-box {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #ffffff;
+    max-height: 140px;
+    overflow-y: auto;
+    box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08);
+    z-index: 30;
+}
+.pair-suggest-item {
+    padding: 6px 8px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #334155;
+    cursor: pointer;
+}
+.pair-suggest-item:hover {
+    background: #eff6ff;
+}
 
 input, select, button {
     border: 1px solid #c6d3e6;
@@ -283,12 +307,12 @@ pre {
                     fields: []
                 },
                 {
-                    title: "Payout Calculator",
+                    title: "Settlement Calculator",
                     method: "POST",
                     path: "/optionPrice",
                     fields: [
                         { name: "investment_amount", type: "number", step: "0.01", required: true },
-                        { name: "payout_percent", type: "number", step: "0.01", required: true }
+                        { name: "admin_charge_percent", type: "number", step: "0.01", required: true }
                     ]
                 }
             ]
@@ -302,10 +326,9 @@ pre {
                     path: "/riskEngine",
                     fields: [
                         { name: "currency_pair", type: "text", placeholder: "AUDUSD", required: true },
-                        { name: "trade_side", type: "select", options: ["BUY", "SELL"], required: false },
                         { name: "option_type", type: "select", options: ["CALL", "PUT"], required: true },
                         { name: "investment_amount", type: "number", step: "0.01", required: true },
-                        { name: "payout_percent", type: "number", step: "0.01", required: false },
+                        { name: "admin_charge_percent", type: "number", step: "0.01", required: false },
                         { name: "auto_close_duration", type: "text", placeholder: "1m or 300s", required: false }
                     ]
                 },
@@ -315,10 +338,9 @@ pre {
                     path: "/optionOrder",
                     fields: [
                         { name: "currency_pair", type: "text", placeholder: "AUDUSD", required: true },
-                        { name: "trade_side", type: "select", options: ["BUY", "SELL"], required: false },
                         { name: "option_type", type: "select", options: ["CALL", "PUT"], required: true },
                         { name: "investment_amount", type: "number", step: "0.01", required: true },
-                        { name: "payout_percent", type: "number", step: "0.01", required: false },
+                        { name: "admin_charge_percent", type: "number", step: "0.01", required: false },
                         { name: "auto_close_duration", type: "text", placeholder: "1m or 300s", required: false }
                     ]
                 },
@@ -382,6 +404,7 @@ pre {
     ];
 
     const root = document.getElementById("forms-root");
+    let pairUniverseCache = [];
 
     function toLabel(name) {
         return name
@@ -420,6 +443,9 @@ pre {
             const options = field.options.map((o) => `<option value="${o}">${o}</option>`).join("");
             return `<label>${toLabel(field.name)}<select name="${field.name}" ${field.required ? "required" : ""}>${options}</select></label>`;
         }
+        if (field.name === "currency_pair") {
+            return `<label class="pair-input-wrap">${toLabel(field.name)}<input name="${field.name}" type="${field.type}" ${field.step ? `step="${field.step}"` : ""} ${field.placeholder ? `placeholder="${field.placeholder}"` : ""} ${field.required ? "required" : ""} /></label>`;
+        }
         return `<label>${toLabel(field.name)}<input name="${field.name}" type="${field.type}" ${field.step ? `step="${field.step}"` : ""} ${field.placeholder ? `placeholder="${field.placeholder}"` : ""} ${field.required ? "required" : ""} /></label>`;
     }
 
@@ -430,26 +456,94 @@ pre {
         return {};
     }
 
-    function getDirectionText(side, option) {
-        if (side === "BUY" && option === "CALL") return "Win if close price is above strike price.";
-        if (side === "BUY" && option === "PUT") return "Win if close price is below strike price.";
-        if (side === "SELL" && option === "CALL") return "Opposite of BUY CALL (effective bearish side).";
-        if (side === "SELL" && option === "PUT") return "Opposite of BUY PUT (effective bullish side).";
-        return "Select trade side and option type.";
+    async function getPairUniverse() {
+        if (pairUniverseCache.length) return pairUniverseCache;
+        const response = await fetch("/currencyPrice", {
+            method: "GET",
+            headers: { "X-CSRFToken": getCookie("csrftoken") }
+        });
+        const body = await response.json();
+        if (!response.ok) throw new Error(body?.error || `HTTP ${response.status}`);
+        const pairMap = normalizePairPayload(body);
+        pairUniverseCache = Object.keys(pairMap).sort((a, b) => a.localeCompare(b));
+        return pairUniverseCache;
+    }
+
+    function attachCurrencyPairAutocomplete(form, idx) {
+        const pairInput = form.querySelector('[name="currency_pair"]');
+        if (!pairInput) return;
+        const old = form.querySelector(".pair-suggest-box");
+        if (old) old.remove();
+        const suggestBox = document.createElement("div");
+        suggestBox.className = "pair-suggest-box";
+        suggestBox.style.display = "none";
+        const pairWrap = pairInput.closest(".pair-input-wrap");
+        if (!pairWrap) return;
+        pairWrap.appendChild(suggestBox);
+
+        const renderSuggestions = (matches) => {
+            if (!matches.length) {
+                suggestBox.innerHTML = "";
+                suggestBox.style.display = "none";
+                return;
+            }
+            suggestBox.innerHTML = matches
+                .map((p) => `<div class="pair-suggest-item" data-pair="${p}">${p}</div>`)
+                .join("");
+            suggestBox.style.display = "block";
+            suggestBox.querySelectorAll(".pair-suggest-item").forEach((el) => {
+                el.addEventListener("mousedown", (e) => {
+                    e.preventDefault();
+                    const val = el.getAttribute("data-pair") || "";
+                    pairInput.value = val;
+                    suggestBox.style.display = "none";
+                });
+            });
+        };
+
+        const updateSuggestions = async () => {
+            try {
+                const pairs = await getPairUniverse();
+                const query = (pairInput.value || "").trim().toUpperCase();
+                if (!query) {
+                    suggestBox.style.display = "none";
+                    return;
+                }
+                const matches = pairs.filter((p) => p.includes(query)).slice(0, 6);
+                renderSuggestions(matches);
+            } catch {
+                suggestBox.style.display = "none";
+            }
+        };
+
+        pairInput.addEventListener("focus", updateSuggestions);
+        pairInput.addEventListener("input", () => {
+            pairInput.value = pairInput.value.toUpperCase();
+            updateSuggestions();
+        });
+        pairInput.addEventListener("blur", () => {
+            setTimeout(() => { suggestBox.style.display = "none"; }, 120);
+        });
+        updateSuggestions();
+    }
+
+    function getDirectionText(option) {
+        if (option === "CALL") return "Win if close price is above strike price.";
+        if (option === "PUT") return "Win if close price is below strike price.";
+        
+        
+        return "Select option type.";
     }
 
     function attachTradePreview(form, previewEl) {
-        const sideEl = form.querySelector('[name="trade_side"]');
         const optionEl = form.querySelector('[name="option_type"]');
-        if (!sideEl || !optionEl || !previewEl) return;
+        if (!optionEl || !previewEl) return;
 
         function renderPreview() {
-            const side = sideEl.value || "BUY";
             const option = optionEl.value || "CALL";
-            previewEl.innerHTML = `<strong>Direction Preview</strong><div>${side} ${option}: ${getDirectionText(side, option)}</div>`;
+            previewEl.innerHTML = `<strong>Direction Preview</strong><div>${option}: ${getDirectionText(option)}</div>`;
         }
 
-        sideEl.addEventListener("change", renderPreview);
         optionEl.addEventListener("change", renderPreview);
         renderPreview();
     }
@@ -576,6 +670,7 @@ pre {
                 const pairMap = normalizePairPayload(body);
                 previousPrices = { ...latestPairs };
                 latestPairs = pairMap;
+                pairUniverseCache = Object.keys(latestPairs).sort((a, b) => a.localeCompare(b));
                 Object.entries(latestPairs).forEach(([pair, raw]) => {
                     const val = Number(raw);
                     if (!Number.isFinite(val)) return;
@@ -635,7 +730,7 @@ pre {
 
     const note = document.createElement("article");
     note.className = "top-note";
-    note.innerHTML = "<strong>Trading Hint:</strong> BUY follows selected direction. SELL takes the opposite side direction at settlement.";
+    note.innerHTML = "<strong>Trading Hint:</strong> Choose CALL or PUT. Win credit is 2x investment minus admin charge.";
     root.appendChild(note);
 
     sections.forEach((section) => {
@@ -655,7 +750,7 @@ pre {
                 ? `<div class="${twoCol}">${ep.fields.map(fieldHtml).join("")}</div>`
                 : "";
 
-            const hasDirectionInputs = ep.fields.some((f) => f.name === "trade_side") && ep.fields.some((f) => f.name === "option_type");
+            const hasDirectionInputs = ep.fields.some((f) => f.name === "option_type");
             const methodClass = ep.method === "POST" ? "method-post" : "method-get";
             const isFeedEndpoint = ep.path === "/currencyPrice";
             const formBlock = isFeedEndpoint ? "" : `
@@ -700,6 +795,7 @@ pre {
             const status = card.querySelector(`#status-${idx}`);
             const preview = card.querySelector(`#preview-${idx}`);
             if (form) attachTradePreview(form, preview);
+            if (form) attachCurrencyPairAutocomplete(form, idx);
             if (isFeedEndpoint) createLiveFeedController(card, idx, ep.path);
 
             if (!form) return;
@@ -761,4 +857,5 @@ pre {
     });
 </script>
 {% endblock %}
+
 

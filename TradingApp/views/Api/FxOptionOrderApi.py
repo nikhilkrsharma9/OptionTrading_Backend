@@ -24,18 +24,17 @@ class FxOptionOrderApi(APIView):
             input_serializer.is_valid(raise_exception=True)
             payload_data = input_serializer.validated_data
             currency_pair = payload_data["currency_pair"]
-            trade_side = payload_data["trade_side"]
             option_type = payload_data["option_type"]
             investment_amount = payload_data["investment_amount"]
-            requested_payout_percent = payload_data.get("payout_percent")
+            requested_admin_charge_percent = payload_data.get("admin_charge_percent")
             expiry_duration, expiry_seconds = FxBinaryConfigService.resolve_expiry(
                 payload_data.get("auto_close_duration")
                 or payload_data.get("timer_duration")
                 or payload_data.get("expiry_duration"),
             )
             config = FxBinaryConfigService.get_asset_config(currency_pair)
-            payout_percent = FxBinaryConfigService.resolve_payout_percent(
-                config, requested_payout_percent
+            admin_charge_percent = FxBinaryConfigService.resolve_admin_charge_percent(
+                config, requested_admin_charge_percent
             )
             expiry_datetime = timezone.now() + timedelta(seconds=expiry_seconds)
 
@@ -62,26 +61,13 @@ class FxOptionOrderApi(APIView):
             current_call_exposure = (
                 open_pair_positions.filter(
                     option_type="CALL",
-                    trade_side="BUY",
-                ).aggregate(sum=Sum("investment_amount"))["sum"] or 0
-            ) + (
-                open_pair_positions.filter(
-                    option_type="PUT",
-                    trade_side="SELL",
                 ).aggregate(sum=Sum("investment_amount"))["sum"] or 0
             )
             current_put_exposure = (
                 open_pair_positions.filter(
                     option_type="PUT",
-                    trade_side="BUY",
-                ).aggregate(sum=Sum("investment_amount"))["sum"] or 0
-            ) + (
-                open_pair_positions.filter(
-                    option_type="CALL",
-                    trade_side="SELL",
                 ).aggregate(sum=Sum("investment_amount"))["sum"] or 0
             )
-            effective_option_type = option_type if trade_side == "BUY" else ("PUT" if option_type == "CALL" else "CALL")
 
             if not FxOptionRiskEngineService.has_sufficient_balance(
                 available_balance,
@@ -104,7 +90,7 @@ class FxOptionOrderApi(APIView):
             if not FxOptionRiskEngineService.within_pair_imbalance_limit(
                 current_call_exposure=current_call_exposure,
                 current_put_exposure=current_put_exposure,
-                new_option_type=effective_option_type,
+                new_option_type=option_type,
                 new_investment_amount=investment_amount,
                 max_imbalance=config.max_pair_imbalance,
             ):
@@ -113,14 +99,13 @@ class FxOptionOrderApi(APIView):
                     status=status.HTTP_400_BAD_REQUEST,
                 )
 
-            order, position = FxOptionOrderEngineService.place_buy_order(
+            order, position = FxOptionOrderEngineService.place_order(
                 user_id=user_id,
                 currency_pair=currency_pair,
-                trade_side=trade_side,
                 option_type=option_type,
                 strike_price=strike_price,
                 investment_amount=investment_amount,
-                payout_percent=payout_percent,
+                admin_charge_percent=admin_charge_percent,
                 expiry_duration=expiry_duration,
                 expiry_seconds=expiry_seconds,
                 expiry_datetime=expiry_datetime,
@@ -132,13 +117,12 @@ class FxOptionOrderApi(APIView):
                 "position_id": position.id,
                 "status": "OPEN",
                 "currency_pair": currency_pair,
-                "trade_side": trade_side,
                 "option_type": option_type,
                 "strike_price": strike_price,
                 "spot_price": spot_price,
                 "investment_amount": investment_amount,
                 "premium_paid": investment_amount,
-                "payout_percent": payout_percent,
+                "admin_charge_percent": admin_charge_percent,
                 "auto_close_duration": expiry_duration,
                 "auto_close_seconds": expiry_seconds,
                 "auto_close_datetime": expiry_datetime.isoformat() if hasattr(expiry_datetime, 'isoformat') else expiry_datetime,

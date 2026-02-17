@@ -17,8 +17,8 @@ class FxOptionPnLService:
         close_price: float,
         strike_price: float,
         investment_amount: float,
-        payout_percent: float,
+        admin_charge_percent: float,
     ) -> float:
         if cls.is_win(option_type, close_price, strike_price):
-            return investment_amount * payout_percent
+            return (investment_amount * 2 * (1 - admin_charge_percent)) - investment_amount
         return -investment_amount

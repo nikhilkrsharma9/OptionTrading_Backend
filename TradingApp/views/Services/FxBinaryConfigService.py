@@ -43,20 +43,21 @@ class FxBinaryConfigService:
         return duration, cls.get_duration_minutes(duration) * 60
 
     @staticmethod
-    def resolve_payout_percent(config: AssetConfig, requested_payout_percent) -> float:
-        if requested_payout_percent is None:
-            return float(config.payout_percent)
-        payout = float(requested_payout_percent)
-        if payout <= 0 or payout > 10:
-            raise ValueError("payout_percent must be > 0 and <= 10")
-        return payout
+    def resolve_admin_charge_percent(config: AssetConfig, requested_admin_charge_percent) -> float:
+        if requested_admin_charge_percent is None:
+            charge = float(config.admin_charge_percent)
+        else:
+            charge = float(requested_admin_charge_percent)
+        if charge < 0 or charge > 1:
+            raise ValueError("admin_charge_percent must be between 0 and 1")
+        return charge
 
     @staticmethod
     def get_asset_config(currency_pair: str) -> AssetConfig:
         config, _ = AssetConfig.objects.get_or_create(
             currency_pair=currency_pair,
             defaults={
-                "payout_percent": 0.8,
+                "admin_charge_percent": 0.1,
                 "max_pair_imbalance": 10000.0,
                 "is_active": True,
             },

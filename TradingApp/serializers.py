@@ -16,13 +16,12 @@ class FxOptionOrderResponseSerializer(serializers.Serializer):
     position_id = serializers.IntegerField()
     status = serializers.CharField()
     currency_pair = serializers.CharField()
-    trade_side = serializers.CharField()
     option_type = serializers.CharField()
     strike_price = serializers.FloatField()
     spot_price = serializers.FloatField()
     investment_amount = serializers.FloatField()
     premium_paid = serializers.FloatField()
-    payout_percent = serializers.FloatField()
+    admin_charge_percent = serializers.FloatField()
     auto_close_duration = serializers.CharField()
     auto_close_seconds = serializers.IntegerField()
     auto_close_datetime = serializers.DateTimeField()
@@ -32,14 +31,13 @@ class FxOptionOrderResponseSerializer(serializers.Serializer):
 class FxOptionPnLResponseSerializer(serializers.Serializer):
     position_id = serializers.IntegerField()
     currency_pair = serializers.CharField()
-    trade_side = serializers.CharField()
     option_type = serializers.CharField()
     spot_price = serializers.FloatField()
     strike_price = serializers.FloatField()
     auto_close_datetime = serializers.DateTimeField()
     investment_amount = serializers.FloatField()
     premium_paid = serializers.FloatField()
-    payout_percent = serializers.FloatField()
+    admin_charge_percent = serializers.FloatField()
     auto_close_duration = serializers.CharField()
     auto_close_seconds = serializers.IntegerField()
     countdown_seconds = serializers.IntegerField()
@@ -50,11 +48,10 @@ class FxOptionPnLResponseSerializer(serializers.Serializer):
 
 class FxRiskCheckAllowedResponseSerializer(serializers.Serializer):
     allowed = serializers.BooleanField()
-    trade_side = serializers.CharField()
     strike_price = serializers.FloatField()
     investment_amount = serializers.FloatField()
     premium_paid = serializers.FloatField()
-    payout_percent = serializers.FloatField()
+    admin_charge_percent = serializers.FloatField()
     auto_close_duration = serializers.CharField()
     auto_close_seconds = serializers.IntegerField()
     auto_close_datetime = serializers.DateTimeField()
@@ -89,25 +86,29 @@ class CreditRequestSerializer(DepositRequestSerializer):
 
 class FxOptionPriceRequestSerializer(serializers.Serializer):
     investment_amount = serializers.FloatField()
-    payout_percent = serializers.FloatField()
+    admin_charge_percent = serializers.FloatField()
 
     def validate_investment_amount(self, value):
         if value <= 0:
             raise serializers.ValidationError("investment_amount must be greater than 0.")
         return value
 
-    def validate_payout_percent(self, value):
-        if value <= 0:
-            raise serializers.ValidationError("payout_percent must be greater than 0.")
-        return value
+    def validate(self, attrs):
+        value = attrs.get("admin_charge_percent")
+        value = float(value)
+        if value < 0:
+            raise serializers.ValidationError("admin_charge_percent must be >= 0.")
+        if value > 100:
+            raise serializers.ValidationError("admin_charge_percent must be <= 100.")
+        attrs["admin_charge_percent"] = value / 100.0 if value > 1 else value
+        return attrs
 
 
 class FxBinaryTradeRequestSerializer(serializers.Serializer):
     currency_pair = serializers.CharField(max_length=20)
-    trade_side = serializers.ChoiceField(choices=["BUY", "SELL"], required=False, default="BUY")
     option_type = serializers.ChoiceField(choices=["CALL", "PUT"])
     investment_amount = serializers.FloatField()
-    payout_percent = serializers.FloatField(required=False)
+    admin_charge_percent = serializers.FloatField(required=False)
     auto_close_duration = serializers.CharField(required=False, allow_blank=True)
     timer_duration = serializers.CharField(required=False, allow_blank=True)
     expiry_duration = serializers.CharField(required=False, allow_blank=True)
@@ -122,3 +123,14 @@ class FxBinaryTradeRequestSerializer(serializers.Serializer):
         if value <= 0:
             raise serializers.ValidationError("investment_amount must be greater than 0.")
         return value
+
+    def validate(self, attrs):
+        value = attrs.get("admin_charge_percent")
+        if value is not None:
+            value = float(value)
+            if value < 0:
+                raise serializers.ValidationError("admin_charge_percent must be >= 0.")
+            if value > 100:
+                raise serializers.ValidationError("admin_charge_percent must be <= 100.")
+            attrs["admin_charge_percent"] = value / 100.0 if value > 1 else value
+        return attrs

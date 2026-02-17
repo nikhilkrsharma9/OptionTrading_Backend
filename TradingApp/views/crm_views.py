@@ -3,13 +3,7 @@ from django.shortcuts import redirect, render
 
 from ..models import TradingUser
 
-"""BUY side:
-CALL -> win if close > strike
-PUT  -> win if close < strike
-
-SELL side:
-CALL -> win if close <= strike (tie handled as no BUY win in your code path)
-PUT  -> win if close >= strike"""
+"""CALL wins if close > strike. PUT wins if close < strike."""
 
 API_PAGES = {
     "currency-price": {
@@ -19,12 +13,12 @@ API_PAGES = {
         "fields": [],
     },
     "option-price": {
-        "title": "Payout Calculator",
+        "title": "Settlement Calculator",
         "method": "POST",
         "path": "/optionPrice",
         "fields": [
             {"name": "investment_amount", "type": "number", "step": "0.01", "required": True},
-            {"name": "payout_percent", "type": "number", "step": "0.01", "required": True},
+            {"name": "admin_charge_percent", "type": "number", "step": "0.01", "required": True},
         ],
     },
     "risk-engine": {
@@ -33,10 +27,9 @@ API_PAGES = {
         "path": "/riskEngine",
         "fields": [
             {"name": "currency_pair", "type": "text", "placeholder": "AUDUSD", "required": True},
-            {"name": "trade_side", "type": "select", "options": ["BUY", "SELL"], "required": False},
             {"name": "option_type", "type": "select", "options": ["CALL", "PUT"], "required": True},
             {"name": "investment_amount", "type": "number", "step": "0.01", "required": True},
-            {"name": "payout_percent", "type": "number", "step": "0.01", "required": False},
+            {"name": "admin_charge_percent", "type": "number", "step": "0.01", "required": False},
             {"name": "auto_close_duration", "type": "text", "placeholder": "1m or 300s", "required": False},
         ],
     },
@@ -46,10 +39,9 @@ API_PAGES = {
         "path": "/optionOrder",
         "fields": [
             {"name": "currency_pair", "type": "text", "placeholder": "AUDUSD", "required": True},
-            {"name": "trade_side", "type": "select", "options": ["BUY", "SELL"], "required": False},
             {"name": "option_type", "type": "select", "options": ["CALL", "PUT"], "required": True},
             {"name": "investment_amount", "type": "number", "step": "0.01", "required": True},
-            {"name": "payout_percent", "type": "number", "step": "0.01", "required": False},
+            {"name": "admin_charge_percent", "type": "number", "step": "0.01", "required": False},
             {"name": "auto_close_duration", "type": "text", "placeholder": "1m or 300s", "required": False},
         ],
     },

@@ -76,6 +76,16 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
 .btn-clear { background: #64748b; }
 .btn-call { background: linear-gradient(90deg, #166534, #22c55e); }
 .btn-put { background: linear-gradient(90deg, #b91c1c, #ef4444); }
+.btn-call:hover {
+    background: linear-gradient(90deg, #15803d, #4ade80);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 16px rgba(22, 101, 52, 0.28);
+}
+.btn-put:hover {
+    background: linear-gradient(90deg, #dc2626, #f87171);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 16px rgba(185, 28, 28, 0.28);
+}
 .error { margin: 0; color: #dc2626; font-size: 0.82rem; min-height: 1em; }
 
 .pair-live-card {
@@ -180,6 +190,32 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
     width: 100%;
     max-width: 100%;
 }
+.pair-input-wrap {
+    position: relative;
+}
+.pair-suggest-box {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #ffffff;
+    max-height: 140px;
+    overflow-y: auto;
+    box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08);
+    z-index: 30;
+}
+.pair-suggest-item {
+    padding: 6px 8px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #334155;
+    cursor: pointer;
+}
+.pair-suggest-item:hover {
+    background: #eff6ff;
+}
 
 .pair-row {
     display: grid;
@@ -275,6 +311,26 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
 }
 
 .kv span { display: block; font-size: 0.84rem; margin-top: 2px; word-break: break-word; }
+.option-capsule {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+    border: 1px solid transparent;
+}
+.option-capsule.call {
+    background: #ecfdf3;
+    color: #166534;
+    border-color: #86efac;
+}
+.option-capsule.put {
+    background: #fef2f2;
+    color: #b91c1c;
+    border-color: #fca5a5;
+}
 .empty { padding: 8px; font-size: 0.82rem; color: var(--crm-muted); }
 
 .result-badge {
@@ -599,7 +655,7 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
         option_type: "Option Type",
         investment_amount: "Investment Amount",
         premium_paid: "Premium Paid",
-        payout_percent: "Payout Percent",
+        admin_charge_percent: "Admin Charge (%)",
         auto_close_duration: "Auto Close Duration",
         expiry_datetime: "Timer Close Time",
         spot_price: "Spot Price",
@@ -657,6 +713,7 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
     let liveFeedTimer = null;
     let livePrevPrices = {};
     let liveLatestPrices = {};
+    let pairUniverseCache = [];
     let liveHistory = {};
     const liveMaxHistory = 24;
     const liveFavStoreKey = "fx_feed_favorites";
@@ -668,6 +725,7 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
     let activeOrderStatus = "IDLE";
     let activeOrderOpenPrice = null;
     let activeOrderClosePrice = null;
+    let selectedOrderOptionType = null;
     let pairLifecycleFetchInFlight = false;
 
     watchProgress.style.strokeDasharray = `${watchCirc}`;
@@ -874,6 +932,13 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
     function makeCard(key, value) {
         const el = document.createElement("div");
         el.className = "kv";
+        if ((key === "option_type" || key.endsWith(".option_type")) && typeof value === "string") {
+            const v = value.toUpperCase();
+            if (v === "CALL" || v === "PUT") {
+                el.innerHTML = `<strong>${getDisplayLabel(key)}</strong><span><span class="option-capsule ${v.toLowerCase()}">${v}</span></span>`;
+                return el;
+            }
+        }
         el.innerHTML = `<strong>${getDisplayLabel(key)}</strong><span>${String(value)}</span>`;
         return el;
     }
@@ -959,7 +1024,12 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
     }
 
     function renderForm() {
-        const fieldsHtml = endpoint.fields.map((field) => {
+        const visibleFields = endpoint.fields.filter((field) => {
+            if (endpoint.path === "/optionOrder" && field.name === "option_type") return false;
+            return true;
+        });
+
+        const fieldsHtml = visibleFields.map((field) => {
             if (field.name === "auto_close_duration") {
                 return `
                     <label>Auto Close Duration
@@ -979,7 +1049,7 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
             }
             if (field.type === "select") {
                 const opts = field.options.map((o) => `<option value="${o}">${o}</option>`).join("");
-                const halfClass = (field.name === "trade_side" || field.name === "option_type") ? "half-box" : "";
+                const halfClass = (field.name === "option_type") ? "half-box" : "";
                 return `<label class="${halfClass}">${getDisplayLabel(field.name)}<select name="${field.name}" ${field.required ? "required" : ""}>${opts}</select></label>`;
             }
             if (field.name === "currency_pair") {
@@ -993,12 +1063,12 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
                     </div>
                 `;
             }
-            if (field.name === "payout_percent") {
+            if (field.name === "admin_charge_percent") {
                 return `
                     <label>
                         ${getDisplayLabel(field.name)}
                         <input name="${field.name}" type="${field.type}" ${field.step ? `step="${field.step}"` : ""} ${field.placeholder ? `placeholder="${field.placeholder}"` : ""} ${field.required ? "required" : ""} />
-                        <div class="payout-preview" data-payout-preview>Equivalent: --</div>
+                        <div class="payout-preview" data-admin-charge-preview>Admin Ratio: --</div>
                     </label>
                 `;
             }
@@ -1007,11 +1077,98 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
 
         form.innerHTML = fieldsHtml;
 
-        if (endpoint.fields.some((f) => f.name === "option_type")) {
+        if (endpoint.path === "/optionOrder") {
+            submitBtn.style.display = "none";
+        } else {
+            submitBtn.style.display = "";
+        }
+
+        if (endpoint.path === "/optionOrder") {
             optionButtons.style.display = "grid";
+        } else if (endpoint.fields.some((f) => f.name === "option_type")) {
+            optionButtons.style.display = "grid";
+        } else {
+            optionButtons.style.display = "none";
         }
         setupExpiryDial();
-        setupPayoutPercentPreview();
+        setupAdminChargePercentPreview();
+        setupCurrencyPairAutocomplete();
+    }
+
+    async function getPairUniverse() {
+        if (pairUniverseCache.length) return pairUniverseCache;
+        if (Object.keys(liveLatestPrices).length) {
+            pairUniverseCache = Object.keys(liveLatestPrices).sort((a, b) => a.localeCompare(b));
+            return pairUniverseCache;
+        }
+        const response = await fetch("/currencyPrice", {
+            method: "GET",
+            headers: { "X-CSRFToken": getCookie("csrftoken") }
+        });
+        const body = await response.json();
+        if (!response.ok) throw new Error(body?.error || `HTTP ${response.status}`);
+        const pairMap = body?.pair_prices && typeof body.pair_prices === "object" ? body.pair_prices : {};
+        pairUniverseCache = Object.keys(pairMap).sort((a, b) => a.localeCompare(b));
+        return pairUniverseCache;
+    }
+
+    function setupCurrencyPairAutocomplete() {
+        const pairInput = form.querySelector('[name="currency_pair"]');
+        if (!pairInput) return;
+        const existing = form.querySelector(".pair-suggest-box");
+        if (existing) existing.remove();
+        const suggestBox = document.createElement("div");
+        suggestBox.className = "pair-suggest-box";
+        suggestBox.style.display = "none";
+        const pairWrap = pairInput.closest(".pair-input-wrap");
+        if (!pairWrap) return;
+        pairWrap.appendChild(suggestBox);
+
+        const renderSuggestions = (matches) => {
+            if (!matches.length) {
+                suggestBox.innerHTML = "";
+                suggestBox.style.display = "none";
+                return;
+            }
+            suggestBox.innerHTML = matches
+                .map((p) => `<div class="pair-suggest-item" data-pair="${p}">${p}</div>`)
+                .join("");
+            suggestBox.style.display = "block";
+            suggestBox.querySelectorAll(".pair-suggest-item").forEach((el) => {
+                el.addEventListener("mousedown", (e) => {
+                    e.preventDefault();
+                    const val = el.getAttribute("data-pair") || "";
+                    pairInput.value = val;
+                    suggestBox.style.display = "none";
+                    pairInput.dispatchEvent(new Event("change"));
+                });
+            });
+        };
+
+        const updateSuggestions = async () => {
+            try {
+                const pairs = await getPairUniverse();
+                const query = (pairInput.value || "").trim().toUpperCase();
+                if (!query) {
+                    suggestBox.style.display = "none";
+                    return;
+                }
+                const matches = pairs.filter((p) => p.includes(query)).slice(0, 6);
+                renderSuggestions(matches);
+            } catch {
+                suggestBox.style.display = "none";
+            }
+        };
+
+        pairInput.addEventListener("focus", updateSuggestions);
+        pairInput.addEventListener("input", () => {
+            pairInput.value = pairInput.value.toUpperCase();
+            updateSuggestions();
+        });
+        pairInput.addEventListener("blur", () => {
+            setTimeout(() => { suggestBox.style.display = "none"; }, 120);
+        });
+        updateSuggestions();
     }
     function tickClass(curr, prev) {
         if (prev === undefined) return "tick-flat";
@@ -1117,6 +1274,7 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
             const map = body?.pair_prices && typeof body.pair_prices === "object" ? body.pair_prices : {};
             livePrevPrices = { ...liveLatestPrices };
             liveLatestPrices = map;
+            pairUniverseCache = Object.keys(liveLatestPrices).sort((a, b) => a.localeCompare(b));
             Object.entries(liveLatestPrices).forEach(([pair, raw]) => {
                 const val = Number(raw);
                 if (!Number.isFinite(val)) return;
@@ -1258,10 +1416,14 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
             expiryEl.value = `${Math.max(10, total)}s`;
         }
         endpoint.fields.forEach((field) => {
+            if (endpoint.path === "/optionOrder" && field.name === "option_type") return;
             const el = form.querySelector(`[name="${field.name}"]`);
             const val = el ? el.value.trim() : "";
             if (val !== "") values[field.name] = val;
         });
+        if (endpoint.path === "/optionOrder" && selectedOrderOptionType) {
+            values.option_type = selectedOrderOptionType;
+        }
         return values;
     }
 
@@ -1269,7 +1431,7 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
         const el = form.querySelector(`[name="${name}"]`);
         if (el) {
             el.value = value;
-            if (name === "payout_percent") updatePayoutPercentPreview(value);
+            if (name === "admin_charge_percent") updateAdminChargePercentPreview(value);
             if (name === "auto_close_duration") {
                 const valueEl = form.querySelector('[data-dial-value="auto_close_duration"]');
                 const hourEl = form.querySelector('[data-dial-hour="auto_close_duration"]');
@@ -1288,23 +1450,24 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
         }
     }
 
-    function updatePayoutPercentPreview(rawValue) {
-        const previewEl = form.querySelector("[data-payout-preview]");
+    function updateAdminChargePercentPreview(rawValue) {
+        const previewEl = form.querySelector("[data-admin-charge-preview]");
         if (!previewEl) return;
         const value = Number(rawValue);
         if (!Number.isFinite(value)) {
-            previewEl.textContent = "Equivalent: --";
+            previewEl.textContent = "Admin Ratio: --";
             return;
         }
-        const percent = (value * 100).toFixed(2).replace(/\.00$/, "");
-        previewEl.textContent = `Equivalent: ${percent}%`;
+        const normalized = value > 1 ? (value / 100) : value;
+        const percent = (normalized * 100).toFixed(2).replace(/\.00$/, "");
+        previewEl.textContent = `Admin Ratio: ${percent}%`;
     }
 
-    function setupPayoutPercentPreview() {
-        const payoutEl = form.querySelector('[name="payout_percent"]');
+    function setupAdminChargePercentPreview() {
+        const payoutEl = form.querySelector('[name="admin_charge_percent"]');
         if (!payoutEl) return;
-        payoutEl.addEventListener("input", (e) => updatePayoutPercentPreview(e.target.value));
-        updatePayoutPercentPreview(payoutEl.value);
+        payoutEl.addEventListener("input", (e) => updateAdminChargePercentPreview(e.target.value));
+        updateAdminChargePercentPreview(payoutEl.value);
     }
 
     function fillDemo() {
@@ -1315,7 +1478,7 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
             else if (field.name === "currency_pair") setField("currency_pair", "AUDUSD");
             else if (field.name === "option_type") setField("option_type", field.options ? field.options[0] : "CALL");
             else if (field.name === "investment_amount") setField("investment_amount", "1000");
-            else if (field.name === "payout_percent") setField("payout_percent", "0.8");
+            else if (field.name === "admin_charge_percent") setField("admin_charge_percent", "10");
             
             else if (field.name === "auto_close_duration") setField("auto_close_duration", "10s");
             else if (field.name === "spot_price") setField("spot_price", "86.123456");
@@ -1328,6 +1491,7 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
 
     function clearForm() {
         endpoint.fields.forEach((field) => setField(field.name, ""));
+        selectedOrderOptionType = null;
         errorBox.textContent = "";
         setCards(inputCards, inputEmpty, []);
         movePairCardToInput();
@@ -1523,8 +1687,22 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
     submitBtn.addEventListener("click", submitRequest);
     demoBtn.addEventListener("click", fillDemo);
     clearBtn.addEventListener("click", clearForm);
-    callBtn.addEventListener("click", () => setField("option_type", "CALL"));
-    putBtn.addEventListener("click", () => setField("option_type", "PUT"));
+    callBtn.addEventListener("click", () => {
+        if (endpoint.path === "/optionOrder") {
+            selectedOrderOptionType = "CALL";
+            submitRequest();
+            return;
+        }
+        setField("option_type", "CALL");
+    });
+    putBtn.addEventListener("click", () => {
+        if (endpoint.path === "/optionOrder") {
+            selectedOrderOptionType = "PUT";
+            submitRequest();
+            return;
+        }
+        setField("option_type", "PUT");
+    });
 
     form.addEventListener("submit", (e) => {
         e.preventDefault();
@@ -1545,5 +1723,6 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
     window.addEventListener("scroll", updateResultPanelHeight, { passive: true });
 </script>
 {% endblock %}
+
 
 

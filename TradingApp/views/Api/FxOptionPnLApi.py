@@ -35,6 +35,7 @@ class FxOptionPnLApi(APIView):
                     {
                         "position_id": position.id,
                         "status": "CLOSED",
+                        "option_type": position.option_type,
                         "detail": "Timer reached and trade was auto-closed.",
                         "result": result["result"],
                         "close_price": result["close_price"],
@@ -51,20 +52,19 @@ class FxOptionPnLApi(APIView):
                         "position_id": position.id,
                         "status": "CLOSED",
                         "currency_pair": position.currency_pair,
-                        "trade_side": position.trade_side,
                         "option_type": position.option_type,
                         "strike_price": position.strike_price,
                         "close_price": position.close_price,
                         "investment_amount": position.investment_amount,
                         "premium_paid": position.investment_amount,
-                        "payout_percent": position.payout_percent,
+                        "admin_charge_percent": position.admin_charge_percent,
                         "auto_close_duration": position.expiry_duration,
                         "auto_close_seconds": position.expiry_seconds,
                         "auto_close_datetime": position.expiry_datetime,
                         "countdown_seconds": 0,
                         "result": position.result,
                         "credited_amount": (
-                            position.investment_amount + (position.investment_amount * position.payout_percent)
+                            (position.investment_amount * 2) * (1 - position.admin_charge_percent)
                             if position.result == "WIN" else 0.0
                         ),
                         "realized_pnl": position.realized_pnl,
@@ -76,7 +76,6 @@ class FxOptionPnLApi(APIView):
 
             spot_price = FxCurrencyService.get_pair_price(position.currency_pair)
             currently_winning = FxOptionCloseService._is_win(
-                position.trade_side,
                 position.option_type,
                 spot_price,
                 position.strike_price,
@@ -85,14 +84,13 @@ class FxOptionPnLApi(APIView):
             payload = {
                 "position_id": position.id,
                 "currency_pair": position.currency_pair,
-                "trade_side": position.trade_side,
                 "option_type": position.option_type,
                 "spot_price": spot_price,
                 "strike_price": position.strike_price,
                 "auto_close_datetime": position.expiry_datetime,
                 "investment_amount": position.investment_amount,
                 "premium_paid": position.investment_amount,
-                "payout_percent": position.payout_percent,
+                "admin_charge_percent": position.admin_charge_percent,
                 "auto_close_duration": position.expiry_duration,
                 "auto_close_seconds": position.expiry_seconds,
                 "countdown_seconds": max(
