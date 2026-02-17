@@ -34,7 +34,7 @@ API_PAGES = {
         ],
     },
     "option-order": {
-        "title": "Execute Binary Option Trade",
+        "title": "Option Call / Put",
         "method": "POST",
         "path": "/optionOrder",
         "fields": [

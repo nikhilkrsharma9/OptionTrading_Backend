@@ -234,6 +234,9 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
     overflow: hidden;
     background: #fcfdff;
 }
+.closed-trades-group {
+    overflow: visible;
+}
 
 .group h3 {
     margin: 0;
@@ -515,6 +518,123 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
 .tick-down { color: #dc2626; }
 .tick-flat { color: #64748b; }
 .feed-empty { padding: 10px; color: #64748b; font-size: 0.8rem; }
+.closed-trades-list {
+    display: grid;
+    gap: 10px;
+    padding: 8px;
+    background: linear-gradient(180deg, #f8fbff, #f1f5f9);
+    border-top: 1px solid #dbe3ef;
+    overflow: visible;
+}
+.closed-trade-card {
+    border: 1px solid #dbe3ef;
+    border-radius: 10px;
+    background: linear-gradient(180deg, #ffffff, #f8fbff);
+    padding: 8px;
+    position: relative;
+    overflow: visible;
+    transition: transform 0.18s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.closed-trade-card:hover {
+    border-color: #60a5fa;
+    transform: translateY(-2px);
+    box-shadow:
+        0 10px 22px rgba(15, 23, 42, 0.14),
+        0 0 0 1px rgba(96, 165, 250, 0.25);
+}
+.closed-trade-card.expanded {
+    box-shadow:
+        0 12px 26px rgba(15, 23, 42, 0.16),
+        0 0 0 1px rgba(96, 165, 250, 0.3);
+    border-color: #60a5fa;
+}
+.closed-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+.closed-title {
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: #0f172a;
+}
+.closed-result {
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 0.7rem;
+    font-weight: 800;
+}
+.closed-result.win {
+    color: #166534;
+    background: #ecfdf3;
+    border: 1px solid #86efac;
+}
+.closed-result.lose {
+    color: #b91c1c;
+    background: #fef2f2;
+    border: 1px solid #fca5a5;
+}
+.closed-toggle {
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #334155;
+    font-weight: 900;
+    font-size: 0.9rem;
+    line-height: 1;
+    cursor: pointer;
+}
+.closed-toggle:hover {
+    background: #eff6ff;
+    border-color: #93c5fd;
+}
+.closed-toggle.open {
+    transform: rotate(180deg);
+}
+.closed-quick {
+    margin-top: 6px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+}
+.closed-kv {
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 5px 6px;
+    background: #f8fafc;
+}
+.closed-kv strong {
+    display: block;
+    font-size: 0.62rem;
+    color: #64748b;
+    text-transform: uppercase;
+}
+.closed-kv span {
+    display: block;
+    margin-top: 2px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #0f172a;
+}
+.closed-details {
+    margin-top: 8px;
+    display: none;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    padding: 8px;
+    border: 1px solid #bfdbfe;
+    border-radius: 10px;
+    background: #ffffff;
+    box-shadow: inset 0 0 0 1px #eff6ff;
+}
+.closed-sep {
+    margin: 6px 0 0;
+    border-top: 1px dashed #dbe3ef;
+}
+.closed-trade-card.expanded .closed-details { display: grid; }
 
 @media (max-width: 1180px) {
     .layout { grid-template-columns: 1fr; }
@@ -612,6 +732,11 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
                 <div class="cards" id="data-cards"></div>
                 <div class="empty" id="data-empty">No details yet.</div>
             </div>
+            <div class="group closed-trades-group" id="closed-trades-shell" style="display:none;">
+                <h3>Closed Trades</h3>
+                <div class="closed-trades-list" id="closed-trades-list"></div>
+                <div class="empty" id="closed-trades-empty">No closed trades yet.</div>
+            </div>
             <div class="group" id="live-feed-shell" style="display:none;">
                 <h3>Live Price Feed</h3>
                 <div class="feed-tools">
@@ -685,6 +810,9 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
     const summaryEmpty = document.getElementById("summary-empty");
     const dataCards = document.getElementById("data-cards");
     const dataEmpty = document.getElementById("data-empty");
+    const closedTradesShell = document.getElementById("closed-trades-shell");
+    const closedTradesList = document.getElementById("closed-trades-list");
+    const closedTradesEmpty = document.getElementById("closed-trades-empty");
     const watchWrap = document.getElementById("watch-wrap");
     const watchProgress = document.getElementById("watch-progress");
     const watchLabel = document.getElementById("watch-label");
@@ -725,8 +853,10 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
     let activeOrderStatus = "IDLE";
     let activeOrderOpenPrice = null;
     let activeOrderClosePrice = null;
-    let selectedOrderOptionType = null;
+    let selectedDirectionalOptionType = null;
     let pairLifecycleFetchInFlight = false;
+    let closedTradesTimer = null;
+    let expandedClosedTradeIds = new Set();
 
     watchProgress.style.strokeDasharray = `${watchCirc}`;
     watchProgress.style.strokeDashoffset = `${watchCirc}`;
@@ -932,6 +1062,14 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
     function makeCard(key, value) {
         const el = document.createElement("div");
         el.className = "kv";
+        if ((key === "admin_charge_percent" || key.endsWith(".admin_charge_percent")) && value !== null && value !== undefined) {
+            const n = Number(value);
+            if (Number.isFinite(n)) {
+                const pct = (n <= 1 ? n * 100 : n).toFixed(2).replace(/\.00$/, "");
+                el.innerHTML = `<strong>${getDisplayLabel(key)}</strong><span>${pct}%</span>`;
+                return el;
+            }
+        }
         if ((key === "option_type" || key.endsWith(".option_type")) && typeof value === "string") {
             const v = value.toUpperCase();
             if (v === "CALL" || v === "PUT") {
@@ -1024,8 +1162,9 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
     }
 
     function renderForm() {
+        const instantDirectionEndpoints = new Set(["/optionOrder", "/riskEngine"]);
         const visibleFields = endpoint.fields.filter((field) => {
-            if (endpoint.path === "/optionOrder" && field.name === "option_type") return false;
+            if (instantDirectionEndpoints.has(endpoint.path) && field.name === "option_type") return false;
             return true;
         });
 
@@ -1077,13 +1216,13 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
 
         form.innerHTML = fieldsHtml;
 
-        if (endpoint.path === "/optionOrder") {
+        if (instantDirectionEndpoints.has(endpoint.path)) {
             submitBtn.style.display = "none";
         } else {
             submitBtn.style.display = "";
         }
 
-        if (endpoint.path === "/optionOrder") {
+        if (instantDirectionEndpoints.has(endpoint.path)) {
             optionButtons.style.display = "grid";
         } else if (endpoint.fields.some((f) => f.name === "option_type")) {
             optionButtons.style.display = "grid";
@@ -1404,6 +1543,7 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
 
     function getValues() {
         const values = {};
+        const instantDirectionEndpoints = new Set(["/optionOrder", "/riskEngine"]);
         const manualHourEl = form.querySelector('[data-dial-hour="auto_close_duration"]');
         const manualMinEl = form.querySelector('[data-dial-min="auto_close_duration"]');
         const manualSecEl = form.querySelector('[data-dial-sec="auto_close_duration"]');
@@ -1416,13 +1556,13 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
             expiryEl.value = `${Math.max(10, total)}s`;
         }
         endpoint.fields.forEach((field) => {
-            if (endpoint.path === "/optionOrder" && field.name === "option_type") return;
+            if (instantDirectionEndpoints.has(endpoint.path) && field.name === "option_type") return;
             const el = form.querySelector(`[name="${field.name}"]`);
             const val = el ? el.value.trim() : "";
             if (val !== "") values[field.name] = val;
         });
-        if (endpoint.path === "/optionOrder" && selectedOrderOptionType) {
-            values.option_type = selectedOrderOptionType;
+        if (instantDirectionEndpoints.has(endpoint.path) && selectedDirectionalOptionType) {
+            values.option_type = selectedDirectionalOptionType;
         }
         return values;
     }
@@ -1491,7 +1631,7 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
 
     function clearForm() {
         endpoint.fields.forEach((field) => setField(field.name, ""));
-        selectedOrderOptionType = null;
+        selectedDirectionalOptionType = null;
         errorBox.textContent = "";
         setCards(inputCards, inputEmpty, []);
         movePairCardToInput();
@@ -1512,6 +1652,88 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
         const mm = String(Math.floor(s / 60)).padStart(2, "0");
         const ss = String(s % 60).padStart(2, "0");
         return `${mm}:${ss}`;
+    }
+
+    function renderClosedTrades(trades) {
+        if (!closedTradesList || !closedTradesEmpty) return;
+        closedTradesList.innerHTML = "";
+        if (!Array.isArray(trades) || !trades.length) {
+            closedTradesEmpty.style.display = "block";
+            return;
+        }
+        closedTradesEmpty.style.display = "none";
+        trades.forEach((t) => {
+            const option = String(t.option_type || "").toUpperCase();
+            const optionHtml = (option === "CALL" || option === "PUT")
+                ? `<span class="option-capsule ${option.toLowerCase()}">${option}</span>`
+                : option;
+            const result = String(t.result || "").toUpperCase();
+            const resultClass = result === "WIN" ? "win" : "lose";
+            const credit = Number(t.credited_amount || 0);
+            const pnl = Number(t.realized_pnl || 0);
+            const chargeRaw = Number(t.admin_charge_percent || 0);
+            const chargePct = (chargeRaw <= 1 ? chargeRaw * 100 : chargeRaw).toFixed(2).replace(/\.00$/, "");
+            const card = document.createElement("article");
+            card.className = "closed-trade-card";
+            const tradeId = String(t.position_id || "");
+            const detailsHtml = `
+                <div class="closed-kv"><strong>Position ID</strong><span>${t.position_id || "-"}</span></div>
+                <div class="closed-kv"><strong>Strike</strong><span>${Number(t.strike_price || 0).toFixed(6)}</span></div>
+                <div class="closed-kv"><strong>Close</strong><span>${Number(t.close_price || 0).toFixed(6)}</span></div>
+                <div class="closed-kv"><strong>Charge</strong><span>${chargePct}%</span></div>
+                <div class="closed-kv"><strong>Duration</strong><span>${t.auto_close_duration || "-"}</span></div>
+                <div class="closed-kv"><strong>Close Time</strong><span>${t.auto_close_datetime || "-"}</span></div>
+                <div class="closed-kv"><strong>Closed At</strong><span>${t.closed_at || "-"}</span></div>
+            `;
+            card.innerHTML = `
+                <div class="closed-head">
+                    <div class="closed-title">${t.currency_pair || "-"} ${optionHtml}</div>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                        <span class="closed-result ${resultClass}">${result || "-"}</span>
+                        <button type="button" class="closed-toggle" aria-label="Expand details">&#9662;</button>
+                    </div>
+                </div>
+                <div class="closed-quick">
+                    <div class="closed-kv"><strong>Invest</strong><span>${Number(t.investment_amount || 0).toFixed(2)}</span></div>
+                    <div class="closed-kv"><strong>Credit</strong><span>${credit.toFixed(2)}</span></div>
+                    <div class="closed-kv"><strong>P/L</strong><span>${pnl.toFixed(2)}</span></div>
+                    <div class="closed-kv"><strong>ID</strong><span>${t.position_id || "-"}</span></div>
+                </div>
+                <div class="closed-sep"></div>
+                <div class="closed-details">${detailsHtml}</div>
+            `;
+            const toggle = card.querySelector(".closed-toggle");
+            if (toggle) {
+                if (tradeId && expandedClosedTradeIds.has(tradeId)) {
+                    card.classList.add("expanded");
+                    toggle.classList.add("open");
+                }
+                toggle.addEventListener("click", () => {
+                    const open = card.classList.toggle("expanded");
+                    toggle.classList.toggle("open", open);
+                    if (!tradeId) return;
+                    if (open) expandedClosedTradeIds.add(tradeId);
+                    else expandedClosedTradeIds.delete(tradeId);
+                });
+            }
+            closedTradesList.appendChild(card);
+        });
+    }
+
+    async function refreshClosedTrades() {
+        if (endpoint.path !== "/optionOrder") return;
+        if (closedTradesShell) closedTradesShell.style.display = "block";
+        try {
+            const response = await fetch("/closedTrades?limit=30", {
+                method: "GET",
+                headers: { "X-CSRFToken": getCookie("csrftoken") }
+            });
+            const body = await response.json();
+            if (!response.ok) throw new Error(body?.error || `HTTP ${response.status}`);
+            renderClosedTrades(Array.isArray(body?.trades) ? body.trades : []);
+        } catch {
+            renderClosedTrades([]);
+        }
     }
 
     function stopWatch() {
@@ -1664,6 +1886,7 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
                 activeOrderCloseAtMs = Number.isFinite(sec) ? Date.now() + (sec * 1000) : null;
                 if (pairLiveBadge) pairLiveBadge.textContent = "Open";
                 setLifecycleView();
+                refreshClosedTrades();
             }
 
             const countdown = (body && body.countdown_seconds !== undefined) ? body.countdown_seconds : null;
@@ -1688,16 +1911,16 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
     demoBtn.addEventListener("click", fillDemo);
     clearBtn.addEventListener("click", clearForm);
     callBtn.addEventListener("click", () => {
-        if (endpoint.path === "/optionOrder") {
-            selectedOrderOptionType = "CALL";
+        if (endpoint.path === "/optionOrder" || endpoint.path === "/riskEngine") {
+            selectedDirectionalOptionType = "CALL";
             submitRequest();
             return;
         }
         setField("option_type", "CALL");
     });
     putBtn.addEventListener("click", () => {
-        if (endpoint.path === "/optionOrder") {
-            selectedOrderOptionType = "PUT";
+        if (endpoint.path === "/optionOrder" || endpoint.path === "/riskEngine") {
+            selectedDirectionalOptionType = "PUT";
             submitRequest();
             return;
         }
@@ -1712,6 +1935,11 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
     renderForm();
     setupOrderPairCard();
     setupLiveFeedIfNeeded();
+    if (endpoint.path === "/optionOrder") {
+        refreshClosedTrades();
+        if (closedTradesTimer) clearInterval(closedTradesTimer);
+        closedTradesTimer = setInterval(refreshClosedTrades, 5000);
+    }
     if (endpoint.path === "/currencyPrice") {
         const leftStack = document.querySelector(".left-stack");
         const resultPanel = document.querySelector(".result-panel");
