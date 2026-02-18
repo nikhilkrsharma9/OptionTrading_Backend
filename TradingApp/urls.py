@@ -21,12 +21,16 @@ from .views.Api.FxOptionPriceApi import FxOptionPriceApi
 from .views.Api.FxRiskCheckApi import FxRiskEngineApi
 from .views.Api.FxOptionPnLApi import FxOptionPnLApi
 from .views.Api.FxClosedTradesApi import FxClosedTradesApi
+from .views.Api.FxOpenTradesApi import FxOpenTradesApi
+from .views.Api.AdminConfigApi import AdminConfigApi
 urlpatterns += [
     path('currencyPrice', FxCurrencyPriceApi.as_view()),
     path('optionPrice', FxOptionPriceApi.as_view()),
     path('riskEngine', FxRiskEngineApi.as_view()),
     path('optionPnL/<int:position_id>', FxOptionPnLApi.as_view()),
+    path('openTrades', FxOpenTradesApi.as_view()),
     path('closedTrades', FxClosedTradesApi.as_view()),
+    path('adminConfig', AdminConfigApi.as_view()),
 ]
 
 # ===========================================================================

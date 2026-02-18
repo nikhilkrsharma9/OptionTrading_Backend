@@ -311,8 +311,7 @@ pre {
                     method: "POST",
                     path: "/optionPrice",
                     fields: [
-                        { name: "investment_amount", type: "number", step: "0.01", required: true },
-                        { name: "admin_charge_percent", type: "number", step: "0.01", required: true }
+                        { name: "investment_amount", type: "number", step: "0.01", required: true }
                     ]
                 }
             ]
@@ -328,7 +327,6 @@ pre {
                         { name: "currency_pair", type: "text", placeholder: "AUDUSD", required: true },
                         { name: "option_type", type: "select", options: ["CALL", "PUT"], required: true },
                         { name: "investment_amount", type: "number", step: "0.01", required: true },
-                        { name: "admin_charge_percent", type: "number", step: "0.01", required: false },
                         { name: "auto_close_duration", type: "text", placeholder: "1m or 300s", required: false }
                     ]
                 },
@@ -340,8 +338,15 @@ pre {
                         { name: "currency_pair", type: "text", placeholder: "AUDUSD", required: true },
                         { name: "option_type", type: "select", options: ["CALL", "PUT"], required: true },
                         { name: "investment_amount", type: "number", step: "0.01", required: true },
-                        { name: "admin_charge_percent", type: "number", step: "0.01", required: false },
                         { name: "auto_close_duration", type: "text", placeholder: "1m or 300s", required: false }
+                    ]
+                },
+                {
+                    title: "Admin Charge Config",
+                    method: "PUT",
+                    path: "/adminConfig",
+                    fields: [
+                        { name: "admin_charge_percent", type: "number", step: "0.01", required: true }
                     ]
                 },
             ]
@@ -823,7 +828,7 @@ pre {
                         }
                     };
 
-                    if (ep.method === "POST") options.body = JSON.stringify(payload);
+                    if (ep.method !== "GET") options.body = JSON.stringify(payload);
 
                     const response = await fetch(url, options);
                     const text = await response.text();

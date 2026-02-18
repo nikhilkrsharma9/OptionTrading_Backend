@@ -27,7 +27,6 @@ class FxRiskEngineApi(APIView):
             currency_pair = payload_data["currency_pair"]
             option_type = payload_data["option_type"]
             investment_amount = payload_data["investment_amount"]
-            requested_admin_charge_percent = payload_data.get("admin_charge_percent")
             expiry_duration, expiry_seconds = FxBinaryConfigService.resolve_expiry(
                 payload_data.get("auto_close_duration")
                 or payload_data.get("timer_duration")
@@ -35,9 +34,7 @@ class FxRiskEngineApi(APIView):
             )
 
             config = FxBinaryConfigService.get_asset_config(currency_pair)
-            admin_charge_percent = FxBinaryConfigService.resolve_admin_charge_percent(
-                config, requested_admin_charge_percent
-            )
+            admin_charge_percent = FxBinaryConfigService.resolve_admin_charge_percent(config)
             spot_price = FxCurrencyService.get_pair_price(currency_pair)
             strike_price = round(spot_price, 6)
             expiry_datetime = timezone.now() + timedelta(seconds=expiry_seconds)

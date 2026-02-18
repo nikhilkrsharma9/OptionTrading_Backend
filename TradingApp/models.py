@@ -13,6 +13,13 @@ class AssetConfig(models.Model):
     is_active = models.BooleanField(default=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+class AdminConfig(models.Model):
+    admin_charge_percent = models.FloatField(default=0.1)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"AdminConfig({self.admin_charge_percent})"
+
 
 class FxOptionOrder(models.Model):
     ORDER_STATUS=(

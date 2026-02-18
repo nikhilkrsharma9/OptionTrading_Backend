@@ -21,7 +21,6 @@ API_PAGES = {
         "path": "/optionPrice",
         "fields": [
             {"name": "investment_amount", "type": "number", "step": "0.01", "required": True},
-            {"name": "admin_charge_percent", "type": "number", "step": "0.01", "required": True},
         ],
     },
     "risk-engine": {
@@ -32,7 +31,6 @@ API_PAGES = {
             {"name": "currency_pair", "type": "text", "placeholder": "AUDUSD", "required": True},
             {"name": "option_type", "type": "select", "options": ["CALL", "PUT"], "required": True},
             {"name": "investment_amount", "type": "number", "step": "0.01", "required": True},
-            {"name": "admin_charge_percent", "type": "number", "step": "0.01", "required": False},
             {"name": "auto_close_duration", "type": "text", "placeholder": "1m or 300s", "required": False},
         ],
     },
@@ -44,8 +42,15 @@ API_PAGES = {
             {"name": "currency_pair", "type": "text", "placeholder": "AUDUSD", "required": True},
             {"name": "option_type", "type": "select", "options": ["CALL", "PUT"], "required": True},
             {"name": "investment_amount", "type": "number", "step": "0.01", "required": True},
-            {"name": "admin_charge_percent", "type": "number", "step": "0.01", "required": False},
             {"name": "auto_close_duration", "type": "text", "placeholder": "1m or 300s", "required": False},
+        ],
+    },
+    "admin-config": {
+        "title": "Admin Charge Config",
+        "method": "PUT",
+        "path": "/adminConfig",
+        "fields": [
+            {"name": "admin_charge_percent", "type": "number", "step": "0.01", "required": True},
         ],
     },
     "option-pnl": {

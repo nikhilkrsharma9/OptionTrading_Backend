@@ -3,6 +3,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from ...serializers import FxOptionPriceRequestSerializer
+from ..Services.AdminConfigService import AdminConfigService
 
 
 class FxOptionPriceApi(APIView):
@@ -13,7 +14,7 @@ class FxOptionPriceApi(APIView):
             input_serializer = FxOptionPriceRequestSerializer(data=request.data)
             input_serializer.is_valid(raise_exception=True)
             investment_amount = input_serializer.validated_data["investment_amount"]
-            admin_charge_percent = input_serializer.validated_data["admin_charge_percent"]
+            admin_charge_percent = AdminConfigService.get_admin_charge_percent()
 
             gross_win_total = investment_amount * 2
             admin_charge_amount = gross_win_total * admin_charge_percent

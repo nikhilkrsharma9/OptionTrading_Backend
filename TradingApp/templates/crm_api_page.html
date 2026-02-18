@@ -737,6 +737,11 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
                 <div class="cards" id="data-cards"></div>
                 <div class="empty" id="data-empty">No details yet.</div>
             </div>
+            <div class="group closed-trades-group" id="open-trades-shell" style="display:none;">
+                <h3>Running Trades</h3>
+                <div class="closed-trades-list" id="open-trades-list"></div>
+                <div class="empty" id="open-trades-empty">No running trades.</div>
+            </div>
             <div class="group closed-trades-group" id="closed-trades-shell" style="display:none;">
                 <h3>Closed Trades</h3>
                 <div class="closed-trades-list" id="closed-trades-list"></div>
@@ -815,6 +820,9 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
     const summaryEmpty = document.getElementById("summary-empty");
     const dataCards = document.getElementById("data-cards");
     const dataEmpty = document.getElementById("data-empty");
+    const openTradesShell = document.getElementById("open-trades-shell");
+    const openTradesList = document.getElementById("open-trades-list");
+    const openTradesEmpty = document.getElementById("open-trades-empty");
     const closedTradesShell = document.getElementById("closed-trades-shell");
     const closedTradesList = document.getElementById("closed-trades-list");
     const closedTradesEmpty = document.getElementById("closed-trades-empty");
@@ -1725,6 +1733,63 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
         });
     }
 
+    function renderOpenTrades(trades) {
+        if (!openTradesList || !openTradesEmpty) return;
+        openTradesList.innerHTML = "";
+        if (!Array.isArray(trades) || !trades.length) {
+            openTradesEmpty.style.display = "block";
+            return;
+        }
+        openTradesEmpty.style.display = "none";
+        trades.forEach((t) => {
+            const option = String(t.option_type || "").toUpperCase();
+            const optionHtml = (option === "CALL" || option === "PUT")
+                ? `<span class="option-capsule ${option.toLowerCase()}">${option}</span>`
+                : option;
+            const chargeRaw = Number(t.admin_charge_percent || 0);
+            const chargePct = (chargeRaw <= 1 ? chargeRaw * 100 : chargeRaw).toFixed(2).replace(/\.00$/, "");
+            const card = document.createElement("article");
+            card.className = "closed-trade-card";
+            card.innerHTML = `
+                <div class="closed-head">
+                    <div class="closed-title">${t.currency_pair || "-"} ${optionHtml}</div>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                        <span class="closed-result refund">OPEN</span>
+                    </div>
+                </div>
+                <div class="closed-quick">
+                    <div class="closed-kv"><strong>Invest</strong><span>${Number(t.investment_amount || 0).toFixed(2)}</span></div>
+                    <div class="closed-kv"><strong>Strike</strong><span>${Number(t.strike_price || 0).toFixed(6)}</span></div>
+                    <div class="closed-kv"><strong>Charge</strong><span>${chargePct}%</span></div>
+                    <div class="closed-kv"><strong>ID</strong><span>${t.position_id || "-"}</span></div>
+                </div>
+                <div class="closed-sep"></div>
+                <div class="closed-details" style="display:grid;">
+                    <div class="closed-kv"><strong>Duration</strong><span>${t.auto_close_duration || "-"}</span></div>
+                    <div class="closed-kv"><strong>Close Time</strong><span>${t.auto_close_datetime || "-"}</span></div>
+                    <div class="closed-kv"><strong>Opened At</strong><span>${t.created_at || "-"}</span></div>
+                </div>
+            `;
+            openTradesList.appendChild(card);
+        });
+    }
+
+    async function refreshOpenTrades() {
+        if (endpoint.path !== "/optionOrder") return;
+        if (openTradesShell) openTradesShell.style.display = "block";
+        try {
+            const response = await fetch("/openTrades?limit=30", {
+                method: "GET",
+                headers: { "X-CSRFToken": getCookie("csrftoken") }
+            });
+            const body = await response.json();
+            if (!response.ok) throw new Error(body?.error || `HTTP ${response.status}`);
+            renderOpenTrades(Array.isArray(body?.trades) ? body.trades : []);
+        } catch {
+            renderOpenTrades([]);
+        }
+    }
+
     async function refreshClosedTrades() {
         if (endpoint.path !== "/optionOrder") return;
         if (closedTradesShell) closedTradesShell.style.display = "block";
@@ -1806,6 +1871,8 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
                 activeOrderCloseAtMs = Date.now();
                 if (pairLiveBadge) pairLiveBadge.textContent = "Closed";
                 setLifecycleView();
+                refreshOpenTrades();
+                refreshClosedTrades();
             }
             watchWrap.style.display = "none";
             stopWatch();
@@ -1861,7 +1928,7 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
                 }
             };
 
-            if (endpoint.method === "POST") options.body = JSON.stringify(bodyPayload);
+            if (endpoint.method !== "GET") options.body = JSON.stringify(bodyPayload);
 
             const response = await fetch(url, options);
             const text = await response.text();
@@ -1891,6 +1958,7 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
                 activeOrderCloseAtMs = Number.isFinite(sec) ? Date.now() + (sec * 1000) : null;
                 if (pairLiveBadge) pairLiveBadge.textContent = "Open";
                 setLifecycleView();
+                refreshOpenTrades();
                 refreshClosedTrades();
             }
 
@@ -1941,9 +2009,13 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
     setupOrderPairCard();
     setupLiveFeedIfNeeded();
     if (endpoint.path === "/optionOrder") {
+        refreshOpenTrades();
         refreshClosedTrades();
         if (closedTradesTimer) clearInterval(closedTradesTimer);
-        closedTradesTimer = setInterval(refreshClosedTrades, 5000);
+        closedTradesTimer = setInterval(() => {
+            refreshOpenTrades();
+            refreshClosedTrades();
+        }, 5000);
     }
     if (endpoint.path === "/currencyPrice") {
         const leftStack = document.querySelector(".left-stack");

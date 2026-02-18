@@ -86,23 +86,12 @@ class CreditRequestSerializer(DepositRequestSerializer):
 
 class FxOptionPriceRequestSerializer(serializers.Serializer):
     investment_amount = serializers.FloatField()
-    admin_charge_percent = serializers.FloatField()
+    admin_charge_percent = serializers.FloatField(required=False)
 
     def validate_investment_amount(self, value):
         if value <= 0:
             raise serializers.ValidationError("investment_amount must be greater than 0.")
         return value
-
-    def validate(self, attrs):
-        value = attrs.get("admin_charge_percent")
-        value = float(value)
-        if value < 0:
-            raise serializers.ValidationError("admin_charge_percent must be >= 0.")
-        if value > 100:
-            raise serializers.ValidationError("admin_charge_percent must be <= 100.")
-        attrs["admin_charge_percent"] = value / 100.0 if value > 1 else value
-        return attrs
-
 
 class FxBinaryTradeRequestSerializer(serializers.Serializer):
     currency_pair = serializers.CharField(max_length=20)
@@ -132,5 +121,15 @@ class FxBinaryTradeRequestSerializer(serializers.Serializer):
                 raise serializers.ValidationError("admin_charge_percent must be >= 0.")
             if value > 100:
                 raise serializers.ValidationError("admin_charge_percent must be <= 100.")
-            attrs["admin_charge_percent"] = value / 100.0 if value > 1 else value
         return attrs
+
+class AdminConfigUpdateSerializer(serializers.Serializer):
+    admin_charge_percent = serializers.FloatField()
+
+    def validate_admin_charge_percent(self, value):
+        value = float(value)
+        if value < 0:
+            raise serializers.ValidationError("admin_charge_percent must be >= 0.")
+        if value > 100:
+            raise serializers.ValidationError("admin_charge_percent must be <= 100.")
+        return value / 100.0 if value > 1 else value

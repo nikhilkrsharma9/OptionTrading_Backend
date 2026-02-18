@@ -1,4 +1,5 @@
 from ...models import AssetConfig
+from .AdminConfigService import AdminConfigService
 
 
 class FxBinaryConfigService:
@@ -43,14 +44,8 @@ class FxBinaryConfigService:
         return duration, cls.get_duration_minutes(duration) * 60
 
     @staticmethod
-    def resolve_admin_charge_percent(config: AssetConfig, requested_admin_charge_percent) -> float:
-        if requested_admin_charge_percent is None:
-            charge = float(config.admin_charge_percent)
-        else:
-            charge = float(requested_admin_charge_percent)
-        if charge < 0 or charge > 1:
-            raise ValueError("admin_charge_percent must be between 0 and 1")
-        return charge
+    def resolve_admin_charge_percent(config: AssetConfig, requested_admin_charge_percent=None) -> float:
+        return AdminConfigService.get_admin_charge_percent()
 
     @staticmethod
     def get_asset_config(currency_pair: str) -> AssetConfig:
