@@ -14,6 +14,12 @@ from ._session_user import get_session_user_id
 class FxOptionPnLApi(APIView):
     """Returns a live directional snapshot for an open binary option position."""
 
+    @staticmethod
+    def _format_datetime(value):
+        if value is None:
+            return None
+        return timezone.localtime(value).strftime("%Y-%m-%d %H:%M:%S")
+
     def get(self, request, position_id: int):
         try:
             user_id = None
@@ -60,7 +66,7 @@ class FxOptionPnLApi(APIView):
                         "admin_charge_percent": position.admin_charge_percent,
                         "auto_close_duration": position.expiry_duration,
                         "auto_close_seconds": position.expiry_seconds,
-                        "auto_close_datetime": position.expiry_datetime,
+                        "auto_close_datetime": self._format_datetime(position.expiry_datetime),
                         "countdown_seconds": 0,
                         "result": position.result,
                         "credited_amount": (
@@ -69,7 +75,7 @@ class FxOptionPnLApi(APIView):
                             else (position.investment_amount * (1 - position.admin_charge_percent) if position.result == "REFUND" else 0.0)
                         ),
                         "realized_pnl": position.realized_pnl,
-                        "closed_at": position.closed_at,
+                        "closed_at": self._format_datetime(position.closed_at),
                         "settlement_event_channel": "fx_option_results",
                     },
                     status=status.HTTP_200_OK,
@@ -88,7 +94,7 @@ class FxOptionPnLApi(APIView):
                 "option_type": position.option_type,
                 "spot_price": spot_price,
                 "strike_price": position.strike_price,
-                "auto_close_datetime": position.expiry_datetime,
+                "auto_close_datetime": self._format_datetime(position.expiry_datetime),
                 "investment_amount": position.investment_amount,
                 "premium_paid": position.investment_amount,
                 "admin_charge_percent": position.admin_charge_percent,

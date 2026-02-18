@@ -1,6 +1,7 @@
 from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from django.utils import timezone
 
 from ...models import FxOptionPosition
 from ..Services.FxOptionExpiryService import FxOptionExpiryService
@@ -9,6 +10,12 @@ from ._session_user import get_session_user_id
 
 class FxClosedTradesApi(APIView):
     """Returns closed option trades for the logged-in user (latest first)."""
+
+    @staticmethod
+    def _format_datetime(value):
+        if value is None:
+            return None
+        return timezone.localtime(value).strftime("%Y-%m-%d %H:%M:%S")
 
     def get(self, request):
         try:
@@ -46,8 +53,8 @@ class FxClosedTradesApi(APIView):
                         "realized_pnl": p.realized_pnl,
                         "auto_close_duration": p.expiry_duration,
                         "auto_close_seconds": p.expiry_seconds,
-                        "auto_close_datetime": p.expiry_datetime,
-                        "closed_at": p.closed_at,
+                        "auto_close_datetime": self._format_datetime(p.expiry_datetime),
+                        "closed_at": self._format_datetime(p.closed_at),
                     }
                 )
 

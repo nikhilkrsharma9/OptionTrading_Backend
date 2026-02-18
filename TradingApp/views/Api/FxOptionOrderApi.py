@@ -122,7 +122,7 @@ class FxOptionOrderApi(APIView):
                 "admin_charge_percent": admin_charge_percent,
                 "auto_close_duration": expiry_duration,
                 "auto_close_seconds": expiry_seconds,
-                "auto_close_datetime": expiry_datetime.isoformat() if hasattr(expiry_datetime, 'isoformat') else expiry_datetime,
+                "auto_close_datetime": expiry_datetime,
                 "countdown_seconds": expiry_seconds,
             }
             return Response(
