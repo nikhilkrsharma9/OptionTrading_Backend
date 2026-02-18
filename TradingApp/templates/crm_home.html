@@ -8,27 +8,27 @@
 .market-grid {
     display: grid;
     grid-template-columns: 1.4fr 1fr;
-    gap: 12px;
-    margin-bottom: 12px;
+    gap: clamp(12px, 2vw, 18px);
+    margin-bottom: clamp(12px, 2vw, 18px);
 }
 
 .viz-panel {
     background: var(--crm-panel);
     border: 1px solid var(--crm-line);
     border-radius: 12px;
-    padding: 12px;
+    padding: 14px;
     box-shadow: var(--crm-shadow);
 }
 
 .viz-panel h2 {
     margin: 0;
-    font-size: 0.95rem;
+    font-size: 1rem;
 }
 
 .viz-meta {
-    margin: 4px 0 10px;
+    margin: 6px 0 12px;
     color: var(--crm-muted);
-    font-size: 0.8rem;
+    font-size: 0.84rem;
 }
 
 .chart-stage {
@@ -41,8 +41,8 @@
         repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(100, 116, 139, 0.08) 28px);
     display: flex;
     align-items: flex-end;
-    gap: 5px;
-    padding: 8px;
+    gap: 6px;
+    padding: 10px;
     overflow: hidden;
 }
 
@@ -59,7 +59,7 @@
 .ring-wrap {
     display: grid;
     grid-template-columns: 120px 1fr;
-    gap: 10px;
+    gap: 12px;
     align-items: center;
 }
 
@@ -85,7 +85,7 @@
     inset: 0;
     display: grid;
     place-items: center;
-    font-size: 0.78rem;
+    font-size: 0.82rem;
     font-weight: 700;
     color: #0f172a;
     z-index: 1;
@@ -99,7 +99,7 @@
 }
 
 .kpi-line strong {
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     color: #334155;
 }
 
@@ -123,34 +123,35 @@
 .cards-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-    gap: 12px;
+    gap: clamp(12px, 2vw, 18px);
 }
 
 .quick-card {
     background: var(--crm-panel);
     border: 1px solid var(--crm-line);
     border-radius: 12px;
-    padding: 12px;
+    padding: 14px;
     box-shadow: var(--crm-shadow);
 }
 
 .quick-card h2 {
     margin: 0;
-    font-size: 0.98rem;
+    font-size: 1rem;
 }
 
 .quick-card .meta {
-    margin: 6px 0;
+    margin: 8px 0 10px;
     color: var(--crm-muted);
-    font-size: 0.82rem;
+    font-size: 0.84rem;
+    line-height: 1.45;
 }
 
 .quick-card a {
     text-decoration: none;
     display: inline-block;
     border-radius: 8px;
-    padding: 8px 10px;
-    font-size: 0.82rem;
+    padding: 9px 12px;
+    font-size: 0.84rem;
     color: #fff;
     font-weight: 700;
     background: linear-gradient(90deg, var(--crm-brand), var(--crm-brand-2));
@@ -159,6 +160,11 @@
 @media (max-width: 980px) {
     .market-grid {
         grid-template-columns: 1fr;
+    }
+    .ring-wrap {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        text-align: center;
     }
 }
 {% endblock %}

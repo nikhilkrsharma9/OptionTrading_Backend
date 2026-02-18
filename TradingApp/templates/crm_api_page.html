@@ -8,15 +8,15 @@
 .layout {
     display: grid;
     grid-template-columns: minmax(360px, 0.95fr) minmax(460px, 1.35fr);
-    gap: 12px;
+    gap: clamp(12px, 2vw, 18px);
     align-items: start;
 }
 
 .left-stack {
     display: grid;
-    gap: 12px;
+    gap: 14px;
     position: sticky;
-    top: 10px;
+    top: 14px;
     z-index: 4;
 }
 
@@ -31,16 +31,16 @@
 
 .panel h2 {
     margin: 0;
-    padding: 10px 12px;
-    font-size: 0.94rem;
+    padding: 12px 14px;
+    font-size: 0.95rem;
     border-bottom: 1px solid var(--crm-line);
     background: #f8fafc;
 }
 
 .body {
-    padding: 10px;
+    padding: 12px;
     display: grid;
-    gap: 8px;
+    gap: 10px;
 }
 .hint {
     margin: 0;
@@ -55,21 +55,21 @@
 form {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 7px;
+    gap: 8px;
 }
 form > * { grid-column: 1 / -1; }
-label { display: grid; gap: 3px; font-size: 0.82rem; }
+label { display: grid; gap: 4px; font-size: 0.83rem; font-weight: 600; color: #334155; }
 .half-box { grid-column: span 1; }
 input, select, button {
     width: 100%;
     border: 1px solid #c8d5e6;
     border-radius: 8px;
-    padding: 8px;
+    padding: 9px 10px;
     font-size: 0.88rem;
 }
 
 button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
-.btn-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.btn-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .btn-row.double { grid-template-columns: repeat(2, 1fr); }
 .btn-main { background: linear-gradient(90deg, var(--crm-brand), var(--crm-brand-2)); }
 .btn-demo { background: #0369a1; }
@@ -240,7 +240,7 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
 
 .group h3 {
     margin: 0;
-    padding: 7px 8px;
+    padding: 8px 10px;
     font-size: 0.79rem;
     text-transform: uppercase;
     color: #475569;
@@ -251,8 +251,8 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
 .cards {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-    gap: 6px;
-    padding: 8px;
+    gap: 8px;
+    padding: 10px;
 }
 
 .cards.ledger-mode {
@@ -302,7 +302,7 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
 .kv {
     border: 1px solid var(--crm-line);
     border-radius: 8px;
-    padding: 6px;
+    padding: 8px;
     background: #f8fbff;
 }
 
@@ -428,8 +428,8 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
 .feed-tools {
     display: grid;
     grid-template-columns: 1fr 120px 120px 110px;
-    gap: 6px;
-    padding: 8px;
+    gap: 8px;
+    padding: 10px;
     background: linear-gradient(90deg, #eef2ff, #ecfeff);
 }
 
@@ -456,10 +456,10 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
     border-top: 1px solid #c7d2fe;
     max-height: 480px;
     overflow: auto;
-    padding: 6px;
+    padding: 8px;
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 6px;
+    gap: 8px;
     background: linear-gradient(180deg, #f8fafc, #eef2ff);
 }
 
@@ -468,10 +468,10 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
     grid-template-columns: 1fr;
     gap: 6px;
     align-items: start;
-    padding: 5px 7px;
+    padding: 8px;
     border: 1px solid #cbd5e1;
     border-radius: 8px;
-    font-size: 0.76rem;
+    font-size: 0.78rem;
     background: linear-gradient(180deg, #ffffff, #f8fafc);
 }
 
@@ -520,8 +520,8 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
 .feed-empty { padding: 10px; color: #64748b; font-size: 0.8rem; }
 .closed-trades-list {
     display: grid;
-    gap: 10px;
-    padding: 8px;
+    gap: 12px;
+    padding: 10px;
     background: linear-gradient(180deg, #f8fbff, #f1f5f9);
     border-top: 1px solid #dbe3ef;
     overflow: visible;
@@ -530,7 +530,7 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
     border: 1px solid #dbe3ef;
     border-radius: 10px;
     background: linear-gradient(180deg, #ffffff, #f8fbff);
-    padding: 8px;
+    padding: 10px;
     position: relative;
     overflow: visible;
     transition: transform 0.18s ease, box-shadow 0.2s ease, border-color 0.2s ease;
@@ -600,10 +600,10 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
     transform: rotate(180deg);
 }
 .closed-quick {
-    margin-top: 6px;
+    margin-top: 8px;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 6px;
+    gap: 8px;
 }
 .closed-kv {
     border: 1px solid #e2e8f0;
@@ -625,11 +625,11 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
     color: #0f172a;
 }
 .closed-details {
-    margin-top: 8px;
+    margin-top: 10px;
     display: none;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 6px;
-    padding: 8px;
+    gap: 8px;
+    padding: 10px;
     border: 1px solid #bfdbfe;
     border-radius: 10px;
     background: #ffffff;
@@ -643,12 +643,14 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
 
 @media (max-width: 1180px) {
     .layout { grid-template-columns: 1fr; }
-    .btn-row { grid-template-columns: 1fr; }
+    .btn-row { grid-template-columns: repeat(2, 1fr); }
+    .btn-row.double { grid-template-columns: repeat(2, 1fr); }
     .left-stack { position: static; }
     .result-panel .body { max-height: none; }
 }
 
 @media (max-width: 760px) {
+    .btn-row, .btn-row.double { grid-template-columns: 1fr; }
     form { grid-template-columns: 1fr; }
     .ledger-row { grid-template-columns: 1fr; }
     .feed-list { grid-template-columns: 1fr; max-height: 360px; }
@@ -718,7 +720,7 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
     <article class="panel result-panel">
         <h2>Result</h2>
         <div class="body">
-            <div class="group">
+            <div class="group" id="summary-shell">
                 <h3>Summary</h3>
                 <div id="status-badge-wrap"><span class="result-badge" style="background:#64748b;">Waiting</span></div>
                 <div class="watch" id="watch-wrap" style="display:none;">
@@ -732,7 +734,7 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
                 <div class="empty" id="summary-empty">No result yet.</div>
                 <div id="pair-live-result-slot"></div>
             </div>
-            <div class="group">
+            <div class="group" id="details-shell">
                 <h3>More Details</h3>
                 <div class="cards" id="data-cards"></div>
                 <div class="empty" id="data-empty">No details yet.</div>
@@ -1964,7 +1966,10 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
 
             const countdown = (body && body.countdown_seconds !== undefined) ? body.countdown_seconds : null;
             const positionId = body && body.position_id ? body.position_id : null;
-            if (countdown !== null) {
+            if (endpoint.path === "/riskEngine") {
+                watchWrap.style.display = "none";
+                stopWatch();
+            } else if (countdown !== null) {
                 startWatch(countdown, () => refreshPositionAfterTimer(positionId));
             } else {
                 watchWrap.style.display = "none";
@@ -2020,7 +2025,11 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
     if (endpoint.path === "/currencyPrice") {
         const leftStack = document.querySelector(".left-stack");
         const resultPanel = document.querySelector(".result-panel");
+        const summaryShell = document.getElementById("summary-shell");
+        const detailsShell = document.getElementById("details-shell");
         if (leftStack) leftStack.style.display = "none";
+        if (summaryShell) summaryShell.style.display = "none";
+        if (detailsShell) detailsShell.style.display = "none";
         if (resultPanel) resultPanel.style.gridColumn = "1 / -1";
     }
     updateResultPanelHeight();

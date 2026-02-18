@@ -20,6 +20,9 @@
             --crm-side-active: #0ea5e9;
             --crm-footer: #f8fafc;
             --crm-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+            --crm-shadow-soft: 0 12px 28px rgba(15, 23, 42, 0.09);
+            --crm-radius: 12px;
+            --crm-transition: 180ms ease;
         }
 
         * { box-sizing: border-box; }
@@ -33,6 +36,8 @@
                 radial-gradient(90% 60% at 0% 0%, #dbeafe, transparent),
                 radial-gradient(90% 60% at 100% 100%, #d1fae5, transparent),
                 var(--crm-bg);
+            text-rendering: optimizeLegibility;
+            -webkit-font-smoothing: antialiased;
         }
 
         .crm-shell {
@@ -103,7 +108,7 @@
             border-bottom: 1px solid var(--crm-line);
             background: rgba(255, 255, 255, 0.85);
             backdrop-filter: blur(4px);
-            padding: 14px 18px;
+            padding: clamp(12px, 2vw, 16px) clamp(14px, 2.4vw, 22px);
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -166,10 +171,11 @@
         .mini-chart path.area { fill: rgba(14, 165, 233, 0.15); }
 
         .crm-content {
-            padding: 20px;
+            padding: clamp(14px, 2.6vw, 24px);
             width: 100%;
-            max-width: 1400px;
+            max-width: min(1500px, 96vw);
             margin: 0 auto;
+            animation: fade-up 260ms ease-out;
         }
 
         .crm-footer {
@@ -182,6 +188,53 @@
             justify-content: space-between;
             gap: 12px;
             flex-wrap: wrap;
+        }
+
+        input, select, textarea {
+            transition: border-color var(--crm-transition), box-shadow var(--crm-transition), background-color var(--crm-transition);
+        }
+
+        input:focus-visible, select:focus-visible, textarea:focus-visible {
+            outline: none;
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+        }
+
+        button, .logout-btn, .crm-nav a, .quick-card a, .chip-btn {
+            transition: transform var(--crm-transition), box-shadow var(--crm-transition), filter var(--crm-transition), background-color var(--crm-transition), border-color var(--crm-transition);
+        }
+
+        button:hover, .logout-btn:hover, .quick-card a:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 18px rgba(15, 23, 42, 0.15);
+        }
+
+        .crm-nav a:focus-visible, button:focus-visible, .logout-btn:focus-visible, .quick-card a:focus-visible, .chip-btn:focus-visible {
+            outline: 2px solid #38bdf8;
+            outline-offset: 2px;
+        }
+
+        .panel, .section, .viz-panel, .quick-card, .form-card, .pair-live-card, .group, .ledger-row, .feed-row {
+            border-radius: var(--crm-radius);
+            transition: transform var(--crm-transition), box-shadow var(--crm-transition), border-color var(--crm-transition);
+        }
+
+        .panel:hover, .section:hover, .viz-panel:hover, .quick-card:hover, .form-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--crm-shadow-soft);
+        }
+
+        @keyframes fade-up {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation: none !important;
+                transition: none !important;
+                scroll-behavior: auto !important;
+            }
         }
 
         @media (max-width: 1100px) {
@@ -218,7 +271,7 @@
             }
 
             .crm-content {
-                padding: 14px;
+                padding: 12px;
             }
         }
 

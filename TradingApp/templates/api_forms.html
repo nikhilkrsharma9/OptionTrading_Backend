@@ -8,7 +8,7 @@
 .board {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 14px;
+    gap: clamp(12px, 2vw, 18px);
 }
 
 .top-note {
@@ -16,7 +16,7 @@
     background: linear-gradient(90deg, #eef2ff, #ecfeff, #f0fdf4);
     border: 1px solid #c7d2fe;
     border-radius: 12px;
-    padding: 10px 12px;
+    padding: 12px 14px;
     color: #0f172a;
     font-size: 0.82rem;
 }
@@ -31,18 +31,18 @@
 
 .section-head {
     margin: 0;
-    padding: 12px 14px;
+    padding: 13px 15px;
     background: linear-gradient(90deg, #e0f2fe, #ede9fe, #fce7f3);
     border-bottom: 1px solid var(--crm-line);
     font-size: 0.95rem;
 }
 
-.section-body { padding: 12px; display: grid; gap: 10px; }
+.section-body { padding: 13px; display: grid; gap: 12px; }
 
 .form-card {
     border: 1px solid var(--crm-line);
     border-radius: 10px;
-    padding: 10px;
+    padding: 12px;
     background: #fcfdff;
 }
 
@@ -70,8 +70,8 @@
 .method-get { background: #0369a1; }
 .method-post { background: #7c3aed; }
 
-form { display: grid; gap: 6px; }
-.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+form { display: grid; gap: 8px; }
+.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
 label { display: grid; gap: 4px; font-size: 0.9rem; color: #1f2937; font-weight: 600; }
 .pair-input-wrap { position: relative; }
@@ -102,7 +102,7 @@ label { display: grid; gap: 4px; font-size: 0.9rem; color: #1f2937; font-weight:
 input, select, button {
     border: 1px solid #c6d3e6;
     border-radius: 8px;
-    padding: 7px 9px;
+    padding: 9px 10px;
     font-size: 0.86rem;
     width: 100%;
 }
@@ -118,7 +118,7 @@ button {
     color: #fff;
     font-weight: 700;
     cursor: pointer;
-    margin-top: 2px;
+    margin-top: 4px;
 }
 
 .status-line {
@@ -135,15 +135,15 @@ button {
 .feed-tools {
     display: grid;
     grid-template-columns: 1fr 120px 120px;
-    gap: 6px;
-    margin-top: 6px;
+    gap: 8px;
+    margin-top: 8px;
 }
 
 .feed-chips {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-    margin-top: 6px;
+    margin-top: 8px;
 }
 
 .chip-btn {
@@ -159,24 +159,24 @@ button {
 }
 
 .feed-list {
-    margin-top: 8px;
+    margin-top: 10px;
     border: 1px solid #c7d2fe;
     border-radius: 10px;
     background: linear-gradient(180deg, #f8fafc, #eef2ff);
     max-height: 620px;
     overflow: auto;
-    padding: 4px;
+    padding: 8px;
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-    gap: 4px;
+    gap: 7px;
 }
 
 .feed-row {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 3px;
+    gap: 5px;
     align-items: start;
-    padding: 4px 5px;
+    padding: 8px;
     border: 1px solid #cbd5e1;
     border-radius: 8px;
     font-size: 0.78rem;
@@ -252,7 +252,7 @@ button {
     border: 1px dashed #bfdbfe;
     background: #f8fbff;
     border-radius: 8px;
-    padding: 8px;
+    padding: 10px;
     font-size: 0.79rem;
     color: #0f172a;
 }
@@ -276,9 +276,9 @@ pre {
     background: #0f172a;
     color: #e2e8f0;
     border-radius: 8px;
-    padding: 8px;
+    padding: 10px;
     min-height: 92px;
-    max-height: 190px;
+    max-height: 220px;
     overflow: auto;
     font-size: 0.76rem;
 }
