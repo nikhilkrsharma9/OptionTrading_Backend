@@ -34,7 +34,11 @@ class FxOpenTradesApi(APIView):
             )
 
             payload = []
+            now = timezone.now()
             for p in rows:
+                remaining_seconds = 0
+                if p.expiry_datetime is not None:
+                    remaining_seconds = max(0, int((p.expiry_datetime - now).total_seconds()))
                 payload.append(
                     {
                         "position_id": p.id,
@@ -45,6 +49,7 @@ class FxOpenTradesApi(APIView):
                         "admin_charge_percent": p.admin_charge_percent,
                         "auto_close_duration": p.expiry_duration,
                         "auto_close_seconds": p.expiry_seconds,
+                        "remaining_seconds": remaining_seconds,
                         "auto_close_datetime": self._format_datetime(p.expiry_datetime),
                         "created_at": self._format_datetime(p.created_at),
                     }

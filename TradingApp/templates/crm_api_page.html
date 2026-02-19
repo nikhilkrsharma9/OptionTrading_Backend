@@ -383,6 +383,31 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
     text-anchor: middle;
     dominant-baseline: central;
 }
+.mini-watch {
+    width: 50px;
+    height: 50px;
+}
+.mini-watch-bg {
+    fill: none;
+    stroke: #dbe5f0;
+    stroke-width: 8;
+}
+.mini-watch-progress {
+    fill: none;
+    stroke: #0ea5e9;
+    stroke-width: 8;
+    stroke-linecap: round;
+    transform: rotate(-90deg);
+    transform-origin: 50% 50%;
+    transition: stroke-dashoffset 0.9s linear;
+}
+.mini-watch-center {
+    font-size: 0.5rem;
+    fill: #0f172a;
+    font-weight: 800;
+    text-anchor: middle;
+    dominant-baseline: central;
+}
 
 .dial-wrap {
     display: grid;
@@ -871,6 +896,7 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
     let selectedDirectionalOptionType = null;
     let pairLifecycleFetchInFlight = false;
     let closedTradesTimer = null;
+    let openTradesVisualTimer = null;
     let expandedClosedTradeIds = new Set();
 
     watchProgress.style.strokeDasharray = `${watchCirc}`;
@@ -1668,6 +1694,51 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
         const ss = String(s % 60).padStart(2, "0");
         return `${mm}:${ss}`;
     }
+    function parseDurationSeconds(raw) {
+        const text = String(raw || "").trim().toLowerCase();
+        if (!text) return 0;
+        const m = text.match(/^(\d+)\s*s$/);
+        if (m) return Number(m[1]) || 0;
+        const n = Number(text);
+        return Number.isFinite(n) ? Math.max(0, Math.floor(n)) : 0;
+    }
+
+    function stopOpenTradesVisualTimer() {
+        if (openTradesVisualTimer) {
+            clearInterval(openTradesVisualTimer);
+            openTradesVisualTimer = null;
+        }
+    }
+
+    function paintOpenTradesCountdowns() {
+        if (!openTradesList) return;
+        const nodes = openTradesList.querySelectorAll("[data-open-trade-countdown]");
+        if (!nodes.length) {
+            stopOpenTradesVisualTimer();
+            return;
+        }
+        const now = Date.now();
+        nodes.forEach((node) => {
+            const expiryMs = Number(node.getAttribute("data-expiry-ms") || 0);
+            const total = Number(node.getAttribute("data-total-seconds") || 1);
+            if (!Number.isFinite(expiryMs) || expiryMs <= 0 || !Number.isFinite(total) || total <= 0) return;
+            const left = Math.max(0, Math.ceil((expiryMs - now) / 1000));
+            const ratio = Math.max(0, Math.min(1, left / total));
+            const circle = node.querySelector(".mini-watch-progress");
+            const label = node.querySelector(".mini-watch-center");
+            const circumference = Number(node.getAttribute("data-circumference") || 0);
+            if (circle && circumference > 0) circle.style.strokeDashoffset = String(circumference * (1 - ratio));
+            if (label) label.textContent = formatSeconds(left);
+            if (left <= 0) node.classList.add("ended");
+        });
+    }
+
+    function startOpenTradesVisualTimer() {
+        stopOpenTradesVisualTimer();
+        paintOpenTradesCountdowns();
+        if (!openTradesList || !openTradesList.querySelector("[data-open-trade-countdown]")) return;
+        openTradesVisualTimer = setInterval(paintOpenTradesCountdowns, 1000);
+    }
 
     function renderClosedTrades(trades) {
         if (!closedTradesList || !closedTradesEmpty) return;
@@ -1737,6 +1808,7 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
 
     function renderOpenTrades(trades) {
         if (!openTradesList || !openTradesEmpty) return;
+        stopOpenTradesVisualTimer();
         openTradesList.innerHTML = "";
         if (!Array.isArray(trades) || !trades.length) {
             openTradesEmpty.style.display = "block";
@@ -1750,6 +1822,13 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
                 : option;
             const chargeRaw = Number(t.admin_charge_percent || 0);
             const chargePct = (chargeRaw <= 1 ? chargeRaw * 100 : chargeRaw).toFixed(2).replace(/\.00$/, "");
+            const leftSec = Math.max(0, parseInt((t.remaining_seconds ?? t.countdown_seconds ?? t.auto_close_seconds), 10) || 0);
+            const durationSec = parseDurationSeconds(t.auto_close_duration);
+            const totalSec = Math.max(leftSec, durationSec, 1);
+            const expiryMs = Date.now() + (leftSec * 1000);
+            const radius = 16;
+            const circ = 2 * Math.PI * radius;
+            const ratio = Math.max(0, Math.min(1, leftSec / totalSec));
             const card = document.createElement("article");
             card.className = "closed-trade-card";
             card.innerHTML = `
@@ -1763,7 +1842,16 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
                     <div class="closed-kv"><strong>Invest</strong><span>${Number(t.investment_amount || 0).toFixed(2)}</span></div>
                     <div class="closed-kv"><strong>Strike</strong><span>${Number(t.strike_price || 0).toFixed(6)}</span></div>
                     <div class="closed-kv"><strong>Charge</strong><span>${chargePct}%</span></div>
-                    <div class="closed-kv"><strong>ID</strong><span>${t.position_id || "-"}</span></div>
+                    <div class="closed-kv">
+                        <strong>Timer</strong>
+                        <span data-open-trade-countdown data-expiry-ms="${expiryMs}" data-total-seconds="${totalSec}" data-circumference="${circ}">
+                            <svg class="mini-watch" viewBox="0 0 44 44" aria-label="Trade Countdown">
+                                <circle class="mini-watch-bg" cx="22" cy="22" r="${radius}"></circle>
+                                <circle class="mini-watch-progress" cx="22" cy="22" r="${radius}" style="stroke-dasharray:${circ};stroke-dashoffset:${circ * (1 - ratio)};"></circle>
+                                <text class="mini-watch-center" x="22" y="22">${formatSeconds(leftSec)}</text>
+                            </svg>
+                        </span>
+                    </div>
                 </div>
                 <div class="closed-sep"></div>
                 <div class="closed-details" style="display:grid;">
@@ -1774,6 +1862,7 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
             `;
             openTradesList.appendChild(card);
         });
+        startOpenTradesVisualTimer();
     }
 
     async function refreshOpenTrades() {
