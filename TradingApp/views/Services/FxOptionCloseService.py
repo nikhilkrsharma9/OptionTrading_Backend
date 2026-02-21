@@ -6,6 +6,7 @@ import json
 from ...models import FxOptionOrder, FxOptionPosition
 from .FxAccountLedgerService import AccountLedgerService
 from .FxCurrencyService import FxCurrencyService
+from .FxMarketHoursService import FxMarketHoursService
 
 
 class FxOptionCloseService:
@@ -29,6 +30,9 @@ class FxOptionCloseService:
     @staticmethod
     @transaction.atomic
     def close_position(*, position_id: int):
+        if FxMarketHoursService.is_market_closed():
+            raise Exception("Market is closed on Saturday and Sunday")
+
         position = FxOptionPosition.objects.select_for_update().get(id=position_id)
         if not position.is_open:
             raise Exception("Position already settled")
