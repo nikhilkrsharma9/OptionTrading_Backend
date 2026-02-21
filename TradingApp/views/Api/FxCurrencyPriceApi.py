@@ -3,6 +3,7 @@ from rest_framework.response import Response
 from rest_framework import status
 
 from ..Services.FxCurrencyService import FxCurrencyService
+from ..Services.FxMarketHoursService import FxMarketHoursService
 
 
 class FxCurrencyPriceApi(APIView):
@@ -12,6 +13,12 @@ class FxCurrencyPriceApi(APIView):
     """
 
     def get(self, request):
+        if FxMarketHoursService.is_market_closed():
+            return Response(
+                FxMarketHoursService.market_closed_payload(),
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
         data = FxCurrencyService.get_all_rates()
         if not data:
             return Response(

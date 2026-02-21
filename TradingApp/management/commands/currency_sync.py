@@ -6,6 +6,7 @@ from django.core.management.base import BaseCommand
 from websocket import create_connection
 
 from TradingApp.views.Currency.FxCurrencyCache import FxCurrencyCache
+from TradingApp.views.Services.FxMarketHoursService import FxMarketHoursService
 
 
 class Command(BaseCommand):
@@ -89,10 +90,25 @@ class Command(BaseCommand):
         threshold_level = int(getattr(settings, "FX_THRESHOLD_LEVEL", 5))
         tickers = getattr(settings, "FX_TICKERS", ["*"])
         reconnect_seconds = int(getattr(settings, "FX_WS_RECONNECT_SECONDS", 3))
+        market_pause_seconds = int(getattr(settings, "FX_MARKET_CLOSED_POLL_SECONDS", 30))
+        market_closed_logged = False
 
         while True:
             ws = None
             try:
+                if FxMarketHoursService.is_market_closed():
+                    payload = FxMarketHoursService.market_closed_payload()
+                    wait_seconds = max(1, min(int(payload.get("seconds_to_open", 0) or 0), market_pause_seconds))
+                    if not market_closed_logged:
+                        self.stdout.write(
+                            self.style.WARNING(
+                                f"Market closed. Currency sync paused until reopen (in ~{payload.get('seconds_to_open', 0)}s)."
+                            )
+                        )
+                        market_closed_logged = True
+                    time.sleep(wait_seconds)
+                    continue
+
                 ws = create_connection(ws_url, timeout=30)
                 subscribe = {
                     "eventName": "subscribe",
@@ -104,8 +120,13 @@ class Command(BaseCommand):
                 }
                 ws.send(json.dumps(subscribe))
                 self.stdout.write(self.style.SUCCESS("Connected to Tiingo FX websocket"))
+                market_closed_logged = False
 
                 while True:
+                    if FxMarketHoursService.is_market_closed():
+                        self.stdout.write(self.style.WARNING("Market closed. Disconnecting currency websocket."))
+                        break
+
                     raw = ws.recv()
                     if not raw:
                         continue

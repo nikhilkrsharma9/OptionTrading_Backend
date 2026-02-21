@@ -87,6 +87,29 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
     box-shadow: 0 8px 16px rgba(185, 28, 28, 0.28);
 }
 .error { margin: 0; color: #dc2626; font-size: 0.82rem; min-height: 1em; }
+.market-alert {
+    display: none;
+    border: 1px solid #ef4444;
+    background: linear-gradient(180deg, #fef2f2, #fee2e2);
+    color: #7f1d1d;
+    border-radius: 10px;
+    padding: 10px;
+    box-shadow: inset 0 0 0 1px rgba(239, 68, 68, 0.18);
+}
+.market-alert.visible {
+    display: grid;
+    gap: 4px;
+}
+.market-alert strong {
+    font-size: 0.85rem;
+}
+.market-alert .timer {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    font-size: 0.92rem;
+    font-weight: 800;
+    letter-spacing: 0.25px;
+    color: #991b1b;
+}
 
 .pair-live-card {
     border: 1px solid #d0dae6;
@@ -457,6 +480,43 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
     padding: 10px;
     background: linear-gradient(90deg, #eef2ff, #ecfeff);
 }
+.feed-market-alert {
+    display: none;
+    margin: 10px;
+    border: 2px solid #dc2626;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #fee2e2, #fecaca);
+    color: #7f1d1d;
+    padding: 14px;
+    box-shadow: 0 10px 24px rgba(127, 29, 29, 0.2);
+}
+.feed-market-alert.visible {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    gap: 10px;
+    align-items: center;
+}
+.feed-lock-icon {
+    width: 44px;
+    height: 44px;
+}
+.feed-lock-icon svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+.feed-market-title {
+    font-size: 1.05rem;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+}
+.feed-market-timer {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    font-size: 1.7rem;
+    font-weight: 900;
+    color: #991b1b;
+    letter-spacing: 1px;
+}
 
 .feed-chips {
     display: flex;
@@ -694,6 +754,11 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
             <h2>Action Form</h2>
             <div class="body">
                 <p class="hint">Only fill what you need and click Submit.</p>
+                <div class="market-alert" id="market-alert">
+                    <strong>Market Closed</strong>
+                    <span id="market-alert-message">Trading and price feed are unavailable on Saturday and Sunday.</span>
+                    <span class="timer" id="market-alert-timer">Reopens in 00:00:00</span>
+                </div>
                 <form id="api-form"></form>
                 <div class="btn-row">
                     <button type="button" class="btn-main" id="submit-btn">Submit</button>
@@ -776,6 +841,20 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
             </div>
             <div class="group" id="live-feed-shell" style="display:none;">
                 <h3>Live Price Feed</h3>
+                <div class="feed-market-alert" id="feed-market-alert">
+                    <div class="feed-lock-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M7 10V7a5 5 0 0 1 10 0v3" stroke="#991b1b" stroke-width="2" stroke-linecap="round"/>
+                            <rect x="5" y="10" width="14" height="10" rx="2" fill="#b91c1c"/>
+                            <circle cx="12" cy="15" r="1.6" fill="#fecaca"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="feed-market-title">Market Closed</div>
+                        <div id="feed-market-alert-message">Live feed is locked on Saturday and Sunday.</div>
+                        <div class="feed-market-timer" id="feed-market-alert-timer">00:00:00</div>
+                    </div>
+                </div>
                 <div class="feed-tools">
                     <input id="feed-filter" type="text" placeholder="Filter pair (e.g. USD, INR)" />
                     <select id="feed-sort">
@@ -838,6 +917,12 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
     };
     const form = document.getElementById("api-form");
     const errorBox = document.getElementById("error-box");
+    const marketAlert = document.getElementById("market-alert");
+    const marketAlertMessage = document.getElementById("market-alert-message");
+    const marketAlertTimer = document.getElementById("market-alert-timer");
+    const feedMarketAlert = document.getElementById("feed-market-alert");
+    const feedMarketAlertMessage = document.getElementById("feed-market-alert-message");
+    const feedMarketAlertTimer = document.getElementById("feed-market-alert-timer");
 
     const inputCards = document.getElementById("input-cards");
     const inputEmpty = document.getElementById("input-empty");
@@ -898,6 +983,8 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
     let closedTradesTimer = null;
     let openTradesVisualTimer = null;
     let expandedClosedTradeIds = new Set();
+    let marketAlertTimerId = null;
+    let marketSecondsToOpen = null;
 
     watchProgress.style.strokeDasharray = `${watchCirc}`;
     watchProgress.style.strokeDashoffset = `${watchCirc}`;
@@ -916,6 +1003,65 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
             url = url.replace(`{${key}}`, encodeURIComponent(values[key]));
         });
         return url;
+    }
+
+    function formatMarketCountdown(sec) {
+        const s = Math.max(0, Number(sec) || 0);
+        const hh = String(Math.floor(s / 3600)).padStart(2, "0");
+        const mm = String(Math.floor((s % 3600) / 60)).padStart(2, "0");
+        const ss = String(s % 60).padStart(2, "0");
+        return `${hh}:${mm}:${ss}`;
+    }
+
+    function stopMarketAlertTimer() {
+        if (marketAlertTimerId) {
+            clearInterval(marketAlertTimerId);
+            marketAlertTimerId = null;
+        }
+    }
+
+    function setActionButtonsDisabled(disabled) {
+        [submitBtn, demoBtn, clearBtn, callBtn, putBtn].forEach((el) => {
+            if (el) el.disabled = disabled;
+        });
+    }
+
+    function showMarketClosedAlert(message, secondsToOpen) {
+        const watchEndpoints = new Set(["/optionOrder", "/currencyPrice"]);
+        if (!watchEndpoints.has(endpoint.path)) return;
+        stopMarketAlertTimer();
+        if (marketAlert) marketAlert.classList.add("visible");
+        if (marketAlertMessage) marketAlertMessage.textContent = message || "Trading and price feed are unavailable on Saturday and Sunday.";
+        if (feedMarketAlert) feedMarketAlert.classList.add("visible");
+        if (feedMarketAlertMessage) feedMarketAlertMessage.textContent = message || "Live feed is locked on Saturday and Sunday.";
+        marketSecondsToOpen = Number(secondsToOpen);
+        setActionButtonsDisabled(true);
+        const paint = () => {
+            if (!Number.isFinite(marketSecondsToOpen)) {
+                if (marketAlertTimer) marketAlertTimer.textContent = "Reopens when market week starts.";
+                if (feedMarketAlertTimer) feedMarketAlertTimer.textContent = "--:--:--";
+                return;
+            }
+            const t = formatMarketCountdown(marketSecondsToOpen);
+            if (marketAlertTimer) marketAlertTimer.textContent = `Reopens in ${t}`;
+            if (feedMarketAlertTimer) feedMarketAlertTimer.textContent = t;
+            if (marketSecondsToOpen <= 0) {
+                stopMarketAlertTimer();
+                setActionButtonsDisabled(false);
+                return;
+            }
+            marketSecondsToOpen -= 1;
+        };
+        paint();
+        marketAlertTimerId = setInterval(paint, 1000);
+    }
+
+    function hideMarketClosedAlert() {
+        stopMarketAlertTimer();
+        marketSecondsToOpen = null;
+        if (marketAlert) marketAlert.classList.remove("visible");
+        if (feedMarketAlert) feedMarketAlert.classList.remove("visible");
+        setActionButtonsDisabled(false);
     }
 
     function resolvePairPrice(pair, pairMap) {
@@ -1450,7 +1596,13 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
                 headers: { "X-CSRFToken": getCookie("csrftoken") }
             });
             const body = await response.json();
-            if (!response.ok) throw new Error(body?.error || `HTTP ${response.status}`);
+            if (!response.ok) {
+                if (response.status === 403 && body?.market_closed) {
+                    showMarketClosedAlert(body.error, body.seconds_to_open);
+                }
+                throw new Error(body?.error || `HTTP ${response.status}`);
+            }
+            hideMarketClosedAlert();
             const map = body?.pair_prices && typeof body.pair_prices === "object" ? body.pair_prices : {};
             livePrevPrices = { ...liveLatestPrices };
             liveLatestPrices = map;
@@ -1513,6 +1665,25 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
         speedEl.addEventListener("change", () => { if (liveFeedTimer) startLiveFeed(); });
         toggleEl.addEventListener("click", () => { if (liveFeedTimer) stopLiveFeed(); else startLiveFeed(); });
         startLiveFeed();
+    }
+
+    async function probeMarketStatusIfNeeded() {
+        const watchEndpoints = new Set(["/optionOrder", "/currencyPrice"]);
+        if (!watchEndpoints.has(endpoint.path)) return;
+        try {
+            const response = await fetch("/currencyPrice", {
+                method: "GET",
+                headers: { "X-CSRFToken": getCookie("csrftoken") }
+            });
+            const body = await response.json();
+            if (response.status === 403 && body?.market_closed) {
+                showMarketClosedAlert(body.error, body.seconds_to_open);
+                return;
+            }
+            if (response.ok) hideMarketClosedAlert();
+        } catch {
+            // ignore bootstrap probe errors
+        }
     }
     function formatSecsDetailed(sec) {
         const s = Math.max(0, Number(sec) || 0);
@@ -2031,6 +2202,11 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
             }
 
             const parsed = splitResponse(response.status, body);
+            if (response.status === 403 && body && typeof body === "object" && body.market_closed) {
+                showMarketClosedAlert(body.error, body.seconds_to_open);
+            } else if (parsed.success) {
+                hideMarketClosedAlert();
+            }
             showBadge(parsed.success, parsed.success ? "Completed" : "Needs Attention");
             setCards(summaryCards, summaryEmpty, parsed.summary);
             if (endpoint.path.includes("/accountLedger") && Array.isArray(body)) {
@@ -2102,6 +2278,7 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
     renderForm();
     setupOrderPairCard();
     setupLiveFeedIfNeeded();
+    probeMarketStatusIfNeeded();
     if (endpoint.path === "/optionOrder") {
         refreshOpenTrades();
         refreshClosedTrades();

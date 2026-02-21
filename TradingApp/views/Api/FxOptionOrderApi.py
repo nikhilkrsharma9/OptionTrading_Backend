@@ -9,6 +9,7 @@ from rest_framework.views import APIView
 from ...models import AccountBalance, FxOptionPosition
 from ...serializers import FxBinaryTradeRequestSerializer, FxOptionOrderResponseSerializer
 from ..Services.FxCurrencyService import FxCurrencyService
+from ..Services.FxMarketHoursService import FxMarketHoursService
 from ..Services.FxOderEngineService import FxOptionOrderEngineService
 from ..Services.FxOptionExpiryService import FxOptionExpiryService
 from ..Services.FxRiskEngineService import FxOptionRiskEngineService
@@ -19,6 +20,12 @@ from ._session_user import get_session_user_id
 class FxOptionOrderApi(APIView):
     def post(self, request):
         try:
+            if FxMarketHoursService.is_market_closed():
+                return Response(
+                    FxMarketHoursService.market_closed_payload(),
+                    status=status.HTTP_403_FORBIDDEN,
+                )
+
             user_id = get_session_user_id(request)
             input_serializer = FxBinaryTradeRequestSerializer(data=request.data)
             input_serializer.is_valid(raise_exception=True)

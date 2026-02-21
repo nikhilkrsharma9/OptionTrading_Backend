@@ -9,7 +9,9 @@ urlpatterns = [
     path("login", fake_login_page),
     path("logout", fake_logout, name="logout"),
     path("crm", crm_home, name="crm_home"),
+    path("crm/", crm_home),
     path("crm/<slug:api_key>", crm_api_page, name="crm_api_page"),
+    path("crm/<slug:api_key>/", crm_api_page),
     path("apiForms", api_forms_page, name="api_forms"),
 ]
 
