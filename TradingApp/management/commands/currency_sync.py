@@ -3,11 +3,8 @@ import time
 
 from django.conf import settings
 from django.core.management.base import BaseCommand
-from django.utils.dateparse import parse_datetime
-from django.utils import timezone
 from websocket import create_connection
 
-from TradingApp.models import TiingoFxTick
 from TradingApp.views.Currency.FxCurrencyCache import FxCurrencyCache
 from TradingApp.views.Services.FxMarketHoursService import FxMarketHoursService
 
@@ -102,19 +99,6 @@ class Command(BaseCommand):
             bid=float(bid) if bid is not None else None,
             ask=float(ask) if ask is not None else None,
             timestamp=timestamp,
-            source="tiingo_fx_websocket",
-            raw_payload=raw_message,
-        )
-
-        parsed_ts = parse_datetime(timestamp) if timestamp else None
-        if parsed_ts and timezone.is_naive(parsed_ts):
-            parsed_ts = timezone.make_aware(parsed_ts)
-        TiingoFxTick.objects.create(
-            pair=pair,
-            bid=float(bid) if bid is not None else None,
-            ask=float(ask) if ask is not None else None,
-            mid=mid_price,
-            tick_timestamp=parsed_ts,
             source="tiingo_fx_websocket",
             raw_payload=raw_message,
         )

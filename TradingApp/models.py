@@ -72,14 +72,3 @@ class AccountLedger(models.Model):
     reference_id = models.IntegerField(null=True, blank=True)
     balance_after = models.FloatField()
     created_at = models.DateTimeField(auto_now_add=True)
-
-
-class TiingoFxTick(models.Model):
-    pair = models.CharField(max_length=12, db_index=True)
-    bid = models.FloatField(null=True, blank=True)
-    ask = models.FloatField(null=True, blank=True)
-    mid = models.FloatField()
-    tick_timestamp = models.DateTimeField(null=True, blank=True)
-    source = models.CharField(max_length=64, default="tiingo")
-    raw_payload = models.JSONField(default=dict, blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)

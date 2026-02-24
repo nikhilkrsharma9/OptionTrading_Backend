@@ -1,18 +1,14 @@
-from django.utils import timezone
-from django.utils.dateparse import parse_datetime
 from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from ...models import TiingoFxTick
 from ..Currency.FxCurrencyCache import FxCurrencyCache
 
 
 class TiingoFxIngestApi(APIView):
     """
-    Ingest Tiingo tick payload and persist:
+    Ingest Tiingo tick payload and persist in Redis:
     - Redis latest pair quote (mid/bid/ask/timestamp/raw metadata)
-    - DB audit row in TiingoFxTick
     """
 
     @staticmethod
@@ -99,20 +95,7 @@ class TiingoFxIngestApi(APIView):
                 raw_payload=raw,
             )
 
-        parsed_ts = parse_datetime(ts) if ts else None
-        if parsed_ts and timezone.is_naive(parsed_ts):
-            parsed_ts = timezone.make_aware(parsed_ts)
-        row = TiingoFxTick.objects.create(
-            pair=pair,
-            bid=bid,
-            ask=ask,
-            mid=mid,
-            tick_timestamp=parsed_ts,
-            source="tiingo_ingest_api",
-            raw_payload=raw,
-        )
-
         return Response(
-            {"saved": True, "id": row.id, "pair": pair, "mid": mid, "bid": bid, "ask": ask, "timestamp": ts},
+            {"saved": True, "pair": pair, "mid": mid, "bid": bid, "ask": ask, "timestamp": ts, "store": "redis"},
             status=status.HTTP_201_CREATED,
         )
