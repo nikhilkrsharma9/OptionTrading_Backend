@@ -3,13 +3,15 @@ from django.urls import path
 # ===========================================================================
 #                               TEMPLATES
 # ===========================================================================
-from .views.crm_views import api_forms_page, crm_api_page, crm_home, fake_login_page, fake_logout
+from .views.crm_views import api_forms_page, crm_api_page, crm_home, fake_login_page, fake_logout, live_feed_page
 urlpatterns = [
     path("", fake_login_page, name="login"),
     path("login", fake_login_page),
     path("logout", fake_logout, name="logout"),
     path("crm", crm_home, name="crm_home"),
     path("crm/", crm_home),
+    path("crm/live-feed", live_feed_page, name="live_feed"),
+    path("crm/live-feed/", live_feed_page),
     path("crm/<slug:api_key>", crm_api_page, name="crm_api_page"),
     path("crm/<slug:api_key>/", crm_api_page),
     path("apiForms", api_forms_page, name="api_forms"),
@@ -25,6 +27,8 @@ from .views.Api.FxOptionPnLApi import FxOptionPnLApi
 from .views.Api.FxClosedTradesApi import FxClosedTradesApi
 from .views.Api.FxOpenTradesApi import FxOpenTradesApi
 from .views.Api.AdminConfigApi import AdminConfigApi
+from .views.Api.ReusableFxTickChartApi import ReusableFxTickHistoryApi, ReusableFxTickLatestApi
+from .views.Api.TiingoFxIngestApi import TiingoFxIngestApi
 urlpatterns += [
     path('currencyPrice', FxCurrencyPriceApi.as_view()),
     path('optionPrice', FxOptionPriceApi.as_view()),
@@ -33,6 +37,9 @@ urlpatterns += [
     path('openTrades', FxOpenTradesApi.as_view()),
     path('closedTrades', FxClosedTradesApi.as_view()),
     path('adminConfig', AdminConfigApi.as_view()),
+    path('reusableFxTickHistory', ReusableFxTickHistoryApi.as_view()),
+    path('reusableFxTickLatest', ReusableFxTickLatestApi.as_view()),
+    path('tiingoIngest', TiingoFxIngestApi.as_view()),
 ]
 
 # ===========================================================================

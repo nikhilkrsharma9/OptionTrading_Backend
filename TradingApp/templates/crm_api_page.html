@@ -476,9 +476,49 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
 .feed-tools {
     display: grid;
     grid-template-columns: 1fr 120px 120px 110px;
+    gap: 10px;
+    padding: 12px;
+    background: linear-gradient(135deg, #f8fbff, #eef6ff);
+    border-bottom: 1px solid #d7e4f5;
+}
+
+.feed-tools.secondary {
+    grid-template-columns: 1fr;
+    padding-top: 8px;
+    background: #f8fbff;
+}
+
+.feed-tools input,
+.feed-tools select {
+    border: 1px solid #c6d6eb;
+    border-radius: 9px;
+    padding: 8px 10px;
+    font-size: 0.8rem;
+    background: #fff;
+    color: #0f172a;
+}
+
+.feed-tools input::placeholder {
+    color: #94a3b8;
+}
+
+.feed-tools label {
+    display: inline-flex;
+    align-items: center;
     gap: 8px;
-    padding: 10px;
-    background: linear-gradient(90deg, #eef2ff, #ecfeff);
+    color: #334155;
+    font-weight: 700;
+    font-size: 0.78rem;
+}
+
+.feed-tools #feed-toggle {
+    border-radius: 9px;
+    border: 1px solid #93c5fd;
+    background: linear-gradient(90deg, #0ea5e9, #2563eb);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 800;
+    box-shadow: 0 6px 14px rgba(37, 99, 235, 0.2);
 }
 .feed-market-alert {
     display: none;
@@ -522,42 +562,58 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-    padding: 0 8px 8px;
+    padding: 10px 12px 8px;
+    background: #f8fbff;
+    border-bottom: 1px solid #e2e8f0;
 }
 
 .chip-btn {
     width: auto;
-    border: 1px solid #c4b5fd;
-    background: linear-gradient(90deg, #eef2ff, #f5f3ff);
-    color: #5b21b6;
+    border: 1px solid #bfdbfe;
+    background: linear-gradient(90deg, #eff6ff, #f8fafc);
+    color: #1d4ed8;
     border-radius: 999px;
-    padding: 4px 8px;
-    font-size: 0.74rem;
+    padding: 4px 10px;
+    font-size: 0.72rem;
     font-weight: 700;
     cursor: pointer;
 }
 
 .feed-list {
-    border-top: 1px solid #c7d2fe;
+    border-top: 1px solid #dbe7f7;
     max-height: 480px;
     overflow: auto;
-    padding: 8px;
+    padding: 12px;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 8px;
-    background: linear-gradient(180deg, #f8fafc, #eef2ff);
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 10px;
+    background: linear-gradient(180deg, #f8fbff, #f1f7ff);
 }
 
 .feed-row {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 6px;
+    gap: 8px;
     align-items: start;
-    padding: 8px;
-    border: 1px solid #cbd5e1;
-    border-radius: 8px;
+    padding: 10px;
+    border: 1px solid #d4dfed;
+    border-radius: 10px;
     font-size: 0.78rem;
-    background: linear-gradient(180deg, #ffffff, #f8fafc);
+    background: linear-gradient(180deg, #ffffff, #f8fbff);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+}
+
+.feed-row:hover {
+    border-color: #93c5fd;
+    box-shadow: 0 8px 16px rgba(37, 99, 235, 0.12);
+}
+
+.feed-row.mover-up {
+    border-left: 4px solid #16a34a;
+}
+
+.feed-row.mover-down {
+    border-left: 4px solid #dc2626;
 }
 
 .feed-top {
@@ -570,18 +626,75 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
 .feed-meta {
     display: grid;
     grid-template-columns: 1fr auto auto;
-    gap: 8px;
+    gap: 10px;
     align-items: center;
 }
 
-.feed-pair { font-weight: 800; color: #312e81; letter-spacing: 0.2px; font-size: 0.96rem; }
+.feed-pair { font-weight: 900; color: #0f172a; letter-spacing: 0.2px; font-size: 0.9rem; }
 .feed-price {
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
     color: #0f172a;
-    font-weight: 700;
+    font-weight: 900;
     border-radius: 6px;
-    padding: 2px 4px;
-    font-size: 1.04rem;
+    padding: 3px 6px;
+    font-size: 0.95rem;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+}
+.feed-quote {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    color: #475569;
+    font-size: 0.67rem;
+    font-weight: 700;
+}
+.feed-quote-strip {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 6px;
+}
+
+.feed-quote-kv {
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #f8fafc;
+    padding: 5px 6px;
+}
+
+.feed-quote-kv strong {
+    display: block;
+    font-size: 0.58rem;
+    color: #64748b;
+    letter-spacing: 0.2px;
+}
+
+.feed-quote-kv span {
+    display: block;
+    margin-top: 1px;
+    font-size: 0.74rem;
+    color: #0f172a;
+    font-weight: 800;
+}
+
+.feed-move {
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 0.68rem;
+    font-weight: 800;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #334155;
+}
+
+.feed-move.up {
+    border-color: #86efac;
+    background: #ecfdf3;
+    color: #166534;
+}
+
+.feed-move.down {
+    border-color: #fca5a5;
+    background: #fef2f2;
+    color: #991b1b;
 }
 .feed-tick { text-align: right; font-weight: 800; font-size: 0.92rem; }
 .feed-fav {
@@ -738,8 +851,10 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
     .btn-row, .btn-row.double { grid-template-columns: 1fr; }
     form { grid-template-columns: 1fr; }
     .ledger-row { grid-template-columns: 1fr; }
-    .feed-list { grid-template-columns: 1fr; max-height: 360px; }
+    .feed-list { grid-template-columns: 1fr; max-height: 360px; padding: 10px; }
     .feed-tools { grid-template-columns: 1fr; }
+    .feed-meta { grid-template-columns: 1fr; }
+    .feed-quote-strip { grid-template-columns: 1fr; }
     .pair-row { grid-template-columns: 1fr; }
     .pair-live-main { align-items: flex-start; }
     .pair-live-sub { align-items: flex-start; }
@@ -869,8 +984,8 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
                     </select>
                     <button type="button" class="btn-demo" id="feed-toggle">Stop Live</button>
                 </div>
-                <div class="feed-tools" style="padding-top:0;">
-                    <label style="display:flex;align-items:center;gap:6px;"><input id="feed-favonly" type="checkbox" style="width:auto;" /> Favorites only</label>
+                <div class="feed-tools secondary">
+                    <label><input id="feed-favonly" type="checkbox" style="width:auto;" /> Favorites only</label>
                 </div>
                 <div class="feed-chips" id="feed-chips"></div>
                 <div class="feed-list" id="feed-list">
@@ -1068,10 +1183,23 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
         if (!pair || !pairMap) return null;
         const normalized = pair.toUpperCase().trim();
         if (normalized.length !== 6) return null;
-        const direct = Number(pairMap[normalized]);
+        const toMid = (raw) => {
+            if (raw === null || raw === undefined) return null;
+            if (typeof raw === "number") return Number.isFinite(raw) ? raw : null;
+            if (typeof raw === "string") {
+                const n = Number(raw);
+                return Number.isFinite(n) ? n : null;
+            }
+            if (typeof raw === "object") {
+                const n = Number(raw.mid ?? raw.price ?? raw.last ?? raw.value);
+                return Number.isFinite(n) ? n : null;
+            }
+            return null;
+        };
+        const direct = toMid(pairMap[normalized]);
         if (Number.isFinite(direct)) return direct;
         const inversePair = `${normalized.slice(3)}${normalized.slice(0, 3)}`;
-        const inverse = Number(pairMap[inversePair]);
+        const inverse = toMid(pairMap[inversePair]);
         if (Number.isFinite(inverse) && inverse !== 0) return 1 / inverse;
         return null;
     }
@@ -1540,11 +1668,13 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
             .filter(([pair]) => pair.includes(filter))
             .filter(([pair]) => !favOnly || liveFavorites.has(pair))
             .map(([pair, value]) => {
-                const curr = Number(value);
-                const prev = Number(livePrevPrices[pair]);
+                const curr = resolvePairPrice(pair, { [pair]: value });
+                const prev = resolvePairPrice(pair, { [pair]: livePrevPrices[pair] });
+                const bid = (value && typeof value === "object") ? Number(value.bid) : NaN;
+                const ask = (value && typeof value === "object") ? Number(value.ask) : NaN;
                 const delta = Number.isFinite(curr) && Number.isFinite(prev) ? curr - prev : 0;
                 const pct = Number.isFinite(prev) && prev !== 0 ? (delta / prev) * 100 : 0;
-                return { pair, value, curr, prev, pct };
+                return { pair, value, curr, prev, pct, bid, ask };
             });
 
         if (sortMode === "movers_up") entries.sort((a, b) => b.pct - a.pct);
@@ -1557,13 +1687,19 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
         }
 
         listEl.innerHTML = entries.map((item) => {
-            const { pair, value, curr, prev, pct } = item;
+            const { pair, value, curr, prev, pct, bid, ask } = item;
             const klass = tickClass(curr, prev);
             const icon = tickIcon(curr, prev);
             const favClass = liveFavorites.has(pair) ? "active" : "";
+            const moveClass = klass === "tick-up" ? "up" : (klass === "tick-down" ? "down" : "");
             const pctText = Number.isFinite(pct) ? `${pct >= 0 ? "+" : ""}${pct.toFixed(3)}%` : "0.000%";
+            const spread = (Number.isFinite(bid) && Number.isFinite(ask)) ? (ask - bid) : NaN;
+            const bidText = Number.isFinite(bid) ? bid.toFixed(6) : "--";
+            const askText = Number.isFinite(ask) ? ask.toFixed(6) : "--";
+            const spreadText = Number.isFinite(spread) ? spread.toFixed(6) : "--";
+            const rowMoverClass = klass === "tick-up" ? "mover-up" : (klass === "tick-down" ? "mover-down" : "");
             return `
-                <div class="feed-row" data-pair="${pair}">
+                <div class="feed-row ${rowMoverClass}" data-pair="${pair}">
                     <div class="feed-top">
                         <div class="feed-pair">${pair}</div>
                         <button type="button" class="feed-fav ${favClass}" data-fav="${pair}">${liveFavorites.has(pair) ? "Fav" : "Add"}</button>
@@ -1572,6 +1708,14 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
                         <div class="feed-price">${Number.isFinite(curr) ? curr.toFixed(6) : value}</div>
                         <div class="feed-tick ${klass}">${icon}</div>
                         <div class="feed-tick ${klass}">${pctText}</div>
+                    </div>
+                    <div class="feed-quote-strip">
+                        <div class="feed-quote-kv"><strong>BID</strong><span>${bidText}</span></div>
+                        <div class="feed-quote-kv"><strong>ASK</strong><span>${askText}</span></div>
+                        <div class="feed-quote-kv"><strong>SPREAD</strong><span>${spreadText}</span></div>
+                    </div>
+                    <div class="feed-quote">
+                        <span class="feed-move ${moveClass}">${klass === "tick-up" ? "UP MOVE" : (klass === "tick-down" ? "DOWN MOVE" : "FLAT")}</span>
                     </div>
                 </div>
             `;
@@ -1608,7 +1752,7 @@ button { border: 0; color: #fff; font-weight: 700; cursor: pointer; }
             liveLatestPrices = map;
             pairUniverseCache = Object.keys(liveLatestPrices).sort((a, b) => a.localeCompare(b));
             Object.entries(liveLatestPrices).forEach(([pair, raw]) => {
-                const val = Number(raw);
+                const val = resolvePairPrice(pair, { [pair]: raw });
                 if (!Number.isFinite(val)) return;
                 const arr = liveHistory[pair] || [];
                 arr.push(val);

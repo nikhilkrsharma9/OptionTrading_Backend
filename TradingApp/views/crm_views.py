@@ -104,6 +104,14 @@ def crm_home(request):
     if not request.session.get("trading_user_id"):
         return redirect("login")
     pages = []
+    pages.append(
+        {
+            "key": "live-feed",
+            "title": "Live FX Tick Feed",
+            "method": "VIEW",
+            "path": "/crm/live-feed",
+        }
+    )
     for api_key, config in API_PAGES.items():
         pages.append(
             {
@@ -137,6 +145,11 @@ def api_forms_page(request):
     if not request.session.get("trading_user_id"):
         return redirect("login")
     return render(request, "api_forms.html", {"active_page": "api-forms"})
+
+def live_feed_page(request):
+    if not request.session.get("trading_user_id"):
+        return redirect("login")
+    return render(request, "live_feed.html", {"active_page": "live-feed"})
 
 
 def fake_login_page(request):
