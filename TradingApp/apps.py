@@ -2,7 +2,9 @@ import logging
 import os
 import threading
 import time
+
 from django.apps import AppConfig
+from django.conf import settings
 
 logger = logging.getLogger(__name__)
 
@@ -12,42 +14,37 @@ class TradingappConfig(AppConfig):
     name = "TradingApp"
 
     def ready(self):
-        # Check if running via 'runserver' and in the main reloader process
-        # This prevents the thread from starting twice or during migrations
         if os.environ.get("RUN_MAIN") == "true":
             self.start_expiry_scheduler()
 
     def start_expiry_scheduler(self):
-        # Import inside method to avoid AppRegistryNotReady errors
-        from .views.Services.FxOptionExpiryService import FxOptionExpiryService
+        from .services import FxOptionExpiryService, FxMarketHoursService
+
+        poll_interval = getattr(settings, "FX_AUTO_EXPIRE_POLL_SECONDS", 2)
+        market_closed_interval = getattr(settings, "FX_MARKET_CLOSED_POLL_SECONDS", 30)
 
         def scheduler():
-            print("FX Option Auto-Close background service started.")
+            logger.info("FX Option Auto-Close background service started (poll=%ss)", poll_interval)
             while True:
                 try:
-                    results = FxOptionExpiryService.close_timer_reached_positions()
-                    details = results.get("details", [])
-                    if details:
-                        header = f"{'ID':<8} | {'Result':<8} | {'Close Price':<12} | {'Invest':<10} | {'Credit':<10} | {'PnL':<10}"
-                        print("-" * len(header))
-                        print(header)
-                        print("-" * len(header))
-                        for d in details:
-                            row = (
-                                f"{d['position_id']:<8} | "
-                                f"{d['result']:<8} | "
-                                f"{d['close_price']:<12.5f} | "
-                                f"{d['investment_amount']:<10.2f} | "
-                                f"{d['credited_amount']:<10.2f} | "
-                                f"{d['realized_pnl']:<10.2f}"
-                            )
-                            print(row)
-                        print("-" * len(header))
-                        msg = f"FX Option Auto-Close: Closed: {results['closed']} | Errors: {results['errors']}"
-                        print(msg)
-                except Exception as e:
-                    print(f"FX Option Auto-Close Error: {e}")
-                time.sleep(1)
+                    if FxMarketHoursService.is_market_closed():
+                        time.sleep(market_closed_interval)
+                        continue
 
-        thread = threading.Thread(target=scheduler, daemon=True)
+                    results = FxOptionExpiryService.close_timer_reached_positions()
+                    closed = results.get("closed", 0)
+                    errors = results.get("errors", 0)
+                    if closed or errors:
+                        logger.info("Auto-close: closed=%d errors=%d", closed, errors)
+                        for d in results.get("details", []):
+                            logger.info(
+                                "  pos=%s result=%s close=%.5f inv=%.2f credit=%.2f pnl=%.2f",
+                                d["position_id"], d["result"],
+                                float(d["close_price"]), float(d["investment_amount"]),
+                                float(d["credited_amount"]), float(d["realized_pnl"]))
+                except Exception:
+                    logger.exception("FX Option Auto-Close error")
+                time.sleep(poll_interval)
+
+        thread = threading.Thread(target=scheduler, daemon=True, name="fx-auto-close")
         thread.start()

@@ -5,8 +5,8 @@ from django.conf import settings
 from django.core.management.base import BaseCommand
 from websocket import create_connection
 
-from TradingApp.views.Currency.FxCurrencyCache import FxCurrencyCache
-from TradingApp.views.Services.FxMarketHoursService import FxMarketHoursService
+from TradingApp.cache import FxCurrencyCache
+from TradingApp.services import FxMarketHoursService
 
 
 class Command(BaseCommand):

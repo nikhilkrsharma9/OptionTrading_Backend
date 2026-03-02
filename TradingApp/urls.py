@@ -18,48 +18,46 @@ urlpatterns = [
 ]
 
 # ===========================================================================
-#                               PRICE ENGINE
+#                               MARKET / PRICE APIs
 # ===========================================================================
-from .views.Api.FxCurrencyPriceApi import FxCurrencyPriceApi
-from .views.Api.FxOptionPriceApi import FxOptionPriceApi
-from .views.Api.FxRiskCheckApi import FxRiskEngineApi
-from .views.Api.FxOptionPnLApi import FxOptionPnLApi
-from .views.Api.FxClosedTradesApi import FxClosedTradesApi
-from .views.Api.FxOpenTradesApi import FxOpenTradesApi
-from .views.Api.AdminConfigApi import AdminConfigApi
-from .views.Api.ReusableFxTickChartApi import ReusableFxTickHistoryApi, ReusableFxTickLatestApi
-from .views.Api.TiingoFxIngestApi import TiingoFxIngestApi
+from .views.market_api import (
+    FxCurrencyPriceApi, FxOptionPriceApi,
+    ReusableFxTickHistoryApi, ReusableFxTickLatestApi, TiingoFxIngestApi,
+)
 urlpatterns += [
     path('currencyPrice', FxCurrencyPriceApi.as_view()),
     path('optionPrice', FxOptionPriceApi.as_view()),
-    path('riskEngine', FxRiskEngineApi.as_view()),
-    path('optionPnL/<int:position_id>', FxOptionPnLApi.as_view()),
-    path('openTrades', FxOpenTradesApi.as_view()),
-    path('closedTrades', FxClosedTradesApi.as_view()),
-    path('adminConfig', AdminConfigApi.as_view()),
     path('reusableFxTickHistory', ReusableFxTickHistoryApi.as_view()),
     path('reusableFxTickLatest', ReusableFxTickLatestApi.as_view()),
     path('tiingoIngest', TiingoFxIngestApi.as_view()),
 ]
 
 # ===========================================================================
-#                               PUT / CALL (Open + close Trades)
+#                               TRADING APIs
 # ===========================================================================
-from .views.Api.FxOptionOrderApi import FxOptionOrderApi
+from .views.trading_api import (
+    FxRiskEngineApi, FxOptionOrderApi, FxOptionPnLApi,
+    FxOpenTradesApi, FxClosedTradesApi,
+)
 urlpatterns += [
-        path('optionOrder', FxOptionOrderApi.as_view()),
+    path('riskEngine', FxRiskEngineApi.as_view()),
+    path('optionOrder', FxOptionOrderApi.as_view()),
+    path('optionPnL/<int:position_id>', FxOptionPnLApi.as_view()),
+    path('openTrades', FxOpenTradesApi.as_view()),
+    path('closedTrades', FxClosedTradesApi.as_view()),
+
 ]
 
 # ===========================================================================
-#                               BALANCE OPERATION
+#                               ACCOUNT APIs
 # ===========================================================================
-from .views.Api.FxAccountBalanceApi import AccountBalanceApi
-from .views.Api.AccountLedgerApi import AccountLedgerApi
-from .views.Api.DepositApi import DepositApi
-from .views.Api.CreditApi import CreditApi
-from .views.Api.WithdrawApi import WithdrawApi
-from .views.Api.FakeLoginApi import FakeLoginApi, FakeLogoutApi, SessionInfoApi
+from .views.account_api import (
+    FakeLoginApi, FakeLogoutApi, SessionInfoApi,
+    AccountBalanceApi, AccountLedgerApi,
+    DepositApi, CreditApi, WithdrawApi, AdminConfigApi,
+)
 urlpatterns += [
+    path('adminConfig', AdminConfigApi.as_view()),
     path('fakeLogin', FakeLoginApi.as_view()),
     path('accountBalance', AccountBalanceApi.as_view()),
     path('accountLedger', AccountLedgerApi.as_view()),

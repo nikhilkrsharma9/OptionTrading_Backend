@@ -2,8 +2,7 @@ from django.core.management.base import BaseCommand
 from django.conf import settings
 import time
 import logging
-from TradingApp.views.Services.FxOptionExpiryService import FxOptionExpiryService
-from TradingApp.views.Services.FxMarketHoursService import FxMarketHoursService
+from TradingApp.services import FxOptionExpiryService, FxMarketHoursService
 
 logger = logging.getLogger(__name__)
 
