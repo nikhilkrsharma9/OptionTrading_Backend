@@ -19,8 +19,8 @@ env/
 db.sqlite3
 media/
 
-# Migrations (optional, if you don’t want to track them)
-*/migrations/
+# Django migrations should be tracked for reliable deployments.
+*/migrations/__pycache__/
 
 # Static files
 staticfiles/

@@ -1,4 +1,5 @@
 import asyncio
+import os
 import uvicorn
 import sys
 
@@ -11,13 +12,13 @@ def main():
     # 🔵 2. Create a Uvicorn Server programmatically
     config = uvicorn.Config(
         "TradingProject.asgi:application",
-        host="0.0.0.0",
-        port=3030,
-        workers=1,
+        host=os.getenv("HOST", "0.0.0.0"),
+        port=int(os.getenv("PORT", "3030")),
+        workers=int(os.getenv("WEB_CONCURRENCY", "1")),
         http="h11",
-        log_level="info",
-        access_log=False,      # better performance, avoids noisy logs
-        use_colors=False,      # avoid ANSI color issues in Windows service logs
+        log_level=os.getenv("LOG_LEVEL", "info"),
+        access_log=os.getenv("ACCESS_LOG", "false").lower() == "true",
+        use_colors=False,
         proxy_headers=True,
     )
 
