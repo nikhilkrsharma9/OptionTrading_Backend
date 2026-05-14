@@ -1,0 +1,87 @@
+services:
+  - type: web
+    name: option-trading-backend
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
+    preDeployCommand: python manage.py migrate --noinput
+    startCommand: python option-server.py
+    healthCheckPath: /healthz
+    autoDeployTrigger: commit
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: DEBUG
+        value: "False"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ALLOWED_HOSTS
+        value: option-trading-backend.onrender.com
+      - key: CSRF_TRUSTED_ORIGINS
+        value: https://option-trading-backend.onrender.com
+      - key: SECURE_SSL_REDIRECT
+        value: "True"
+      - key: SECURE_HSTS_SECONDS
+        value: "31536000"
+      - key: SECURE_HSTS_INCLUDE_SUBDOMAINS
+        value: "True"
+      - key: SECURE_HSTS_PRELOAD
+        value: "True"
+      - key: USE_X_FORWARDED_HOST
+        value: "True"
+      - key: WEB_CONCURRENCY
+        value: "1"
+      - key: LOG_LEVEL
+        value: info
+      - key: ACCESS_LOG
+        value: "false"
+      - key: DB_CONN_MAX_AGE
+        value: "600"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: option-trading-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: option-trading-redis
+          property: connectionString
+      - key: API_BASE_URL
+        value: wss://api.tiingo.com/fx
+      - key: API_KEY
+        sync: false
+      - key: FX_THRESHOLD_LEVEL
+        value: "5"
+      - key: FX_WS_RECONNECT_SECONDS
+        value: "3"
+      - key: FX_TICKERS
+        value: "*"
+      - key: FX_AUTO_EXPIRE_POLL_SECONDS
+        value: "2"
+      - key: FX_MARKET_CLOSED_POLL_SECONDS
+        value: "30"
+      - key: CURRENCY_TTL
+        value: "600"
+      - key: THROTTLE_TRADING
+        value: 60/minute
+      - key: THROTTLE_MARKET
+        value: 120/minute
+      - key: THROTTLE_ACCOUNT
+        value: 30/minute
+      - key: THROTTLE_INGEST
+        value: 600/minute
+
+  - type: keyvalue
+    name: option-trading-redis
+    plan: free
+    region: singapore
+    ipAllowList: []
+    maxmemoryPolicy: allkeys-lru
+
+databases:
+  - name: option-trading-db
+    plan: free
+    region: singapore
+    databaseName: option_trading
+    postgresMajorVersion: "17"
